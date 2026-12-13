@@ -1,0 +1,24 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+
+# Editor / sistema
+.idea/
+.DS_Store
+
+# Pastas de trabalho da aplicação (contêm dados dos clientes)
+tmp/
+db/
+excel/
+settings.json
+
+# Ficheiros SAF-T e Excel de teste: nunca enviar para o GitHub
+*.xml
+*.XML
+*.xlsx
+*.zip
+*.7z
+*.gz
+*.bz2
+*.tgz

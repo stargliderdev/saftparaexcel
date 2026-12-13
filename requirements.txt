@@ -1,0 +1,2 @@
+openpyxl
+py7zr

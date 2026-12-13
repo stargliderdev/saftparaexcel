@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAF-T para Excel — converte o ficheiro SAF-T (PT) num livro Excel</title>
+<meta name="description" content="Aplicação gratuita para macOS e Windows que converte o ficheiro SAF-T (PT) num livro Excel com vendas, clientes, artigos e documentos de trabalho.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E7145'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16M16 9v14' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Fontes alojadas no próprio site (SIL Open Font License, ver fonts/) */
+  @font-face {
+    font-family: 'Archivo';
+    src: url(fonts/archivo.woff2) format('woff2-variations'), url(fonts/archivo.woff2) format('woff2');
+    font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url(fonts/jetbrains-mono.woff2) format('woff2-variations'), url(fonts/jetbrains-mono.woff2) format('woff2');
+    font-weight: 100 800; font-style: normal; font-display: swap;
+  }
+  :root {
+    --paper: #FFFFFF;
+    --grid: #DDE5E0;
+    --green: #1E7145;
+    --green-dark: #155A36;
+    --ink: #0E3B2A;
+    --ink-soft: #4A6358;
+    --cell: #E6F1EA;
+    --panel: #F4F7F5;
+    --tag: #6D4C7D;
+    --wrap: 1120px;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-variation-settings: 'wdth' 100;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--green); text-underline-offset: 3px; }
+  a:hover { color: var(--green-dark); }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+  h1, h2, h3 { line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
+  h2 {
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 118;
+  }
+  h3 { font-size: 20px; font-weight: 700; }
+  p { margin: 0; }
+  .lede { color: var(--ink-soft); max-width: 60ch; margin-top: 14px; }
+
+  /* ---------- top bar ---------- */
+  .top {
+    border-bottom: 1px solid var(--grid);
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(6px);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; font-variation-settings: 'wdth' 112; }
+  .brand svg { flex: none; }
+  .top nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  .top nav a { color: var(--ink); text-decoration: none; }
+  .top nav a:hover { color: var(--green); }
+  @media (max-width: 720px) { .top nav a:not(.gh) { display: none; } }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px; font: inherit; font-weight: 700; font-size: 16px;
+    text-decoration: none; border: 1px solid var(--green); cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); color: #fff; }
+  .btn-ghost { background: #fff; color: var(--ink); border-color: var(--grid); }
+  .btn-ghost:hover { background: var(--panel); color: var(--ink); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 84px; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; }
+  .hero h1 {
+    font-size: clamp(44px, 7.4vw, 96px);
+    font-weight: 850;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.025em;
+    line-height: .98;
+    max-width: 13ch;
+  }
+  .hero .lede { font-size: 19px; margin-top: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero small { display: block; margin-top: 14px; color: var(--ink-soft); font-size: 14px; }
+
+  .convert {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) 46px minmax(0, 1.15fr);
+    align-items: stretch;
+    border: 1px solid var(--grid);
+  }
+  .xml {
+    background: var(--panel);
+    font-family: var(--mono); font-size: 13px; line-height: 1.75;
+    padding: 18px 18px 18px 0; margin: 0; overflow-x: auto;
+    counter-reset: ln;
+  }
+  .xml span.l { display: block; padding-left: 14px; white-space: pre; border-left: 3px solid transparent; transition: background-color .25s, border-color .25s; }
+  .xml span.l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.2em; color: #9AAEA4; text-align: right; margin-right: 1em; }
+  .xml span.l.on { background: var(--cell); border-left-color: var(--green); }
+  .xml .t { color: var(--tag); }
+  .xml .v { color: var(--ink); font-weight: 600; }
+  .arrow { display: grid; place-items: center; border-left: 1px solid var(--grid); border-right: 1px solid var(--grid); background: #fff; }
+  .sheet { overflow-x: auto; background: #fff; }
+  .sheet table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .sheet th, .sheet td { border: 1px solid var(--grid); padding: 6px 10px; white-space: nowrap; height: 33px; }
+  .sheet thead .letters th { background: var(--panel); color: #7C8F86; font-weight: 500; font-size: 12px; height: 24px; padding: 2px 10px; text-align: center; }
+  .sheet thead .names th { background: #B4B6DC33; font-weight: 700; text-align: left; }
+  .sheet .rn { background: var(--panel); color: #7C8F86; font-size: 12px; text-align: center; width: 34px; padding: 2px 4px; }
+  .sheet td.n { text-align: right; }
+  .sheet tbody tr td:not(.rn) { transition: opacity .3s, background-color .4s; }
+  .sheet tbody tr.wait td:not(.rn) { opacity: 0; }
+  .sheet tbody tr.fresh td:not(.rn) { background: var(--cell); }
+  .sheet-tabs { display: flex; border-top: 1px solid var(--grid); background: var(--panel); font-size: 12px; overflow: hidden; }
+  .sheet-tabs span { padding: 5px 12px; border-right: 1px solid var(--grid); color: var(--ink-soft); white-space: nowrap; }
+  .sheet-tabs span.cur { background: #fff; color: var(--green); font-weight: 700; border-bottom: 2px solid var(--green); }
+  @media (max-width: 860px) {
+    .convert { grid-template-columns: minmax(0, 1fr); }
+    .arrow { height: 42px; border: 0; border-top: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+    .arrow svg { transform: rotate(90deg); }
+  }
+
+  section { padding: 88px 0; border-top: 1px solid var(--grid); }
+
+  /* ---------- sheets (tabs) ---------- */
+  .book { margin-top: 40px; border: 1px solid var(--grid); }
+  .book-body { padding: 28px 28px 32px; min-height: 230px; }
+  .book-body p { max-width: 64ch; color: var(--ink-soft); margin-top: 8px; }
+  .cols { display: flex; flex-wrap: wrap; margin-top: 22px; border-left: 1px solid var(--grid); border-top: 1px solid var(--grid); }
+  .cols span { padding: 6px 12px; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); font-size: 14px; font-weight: 600; background: #fff; }
+  .cols span:first-child { background: var(--cell); }
+  .book-tabs { display: flex; flex-wrap: wrap; background: var(--panel); border-top: 1px solid var(--grid); }
+  .book-tabs button {
+    font: inherit; font-size: 14px; color: var(--ink-soft);
+    background: transparent; border: 0; border-right: 1px solid var(--grid);
+    padding: 10px 16px; cursor: pointer; border-top: 3px solid transparent; margin-top: -1px;
+  }
+  .book-tabs button:hover { color: var(--ink); background: #fff; }
+  .book-tabs button[aria-selected="true"] { background: #fff; color: var(--green); font-weight: 700; border-top-color: var(--green); }
+
+  /* ---------- steps ---------- */
+  .steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 64px; counter-reset: st; }
+  .steps li { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: start; counter-increment: st; }
+  .steps li::before {
+    content: counter(st);
+    font-weight: 850; font-variation-settings: 'wdth' 125; font-size: 56px; line-height: .9; color: var(--green);
+  }
+  .steps h3 { margin-top: 4px; }
+  .steps p { color: var(--ink-soft); margin-top: 10px; max-width: 46ch; }
+  .shot { margin: 0; border: 1px solid var(--grid); background: var(--panel); padding: 22px; display: grid; place-items: center; }
+  .shot img { display: block; max-width: 100%; height: auto; box-shadow: 0 12px 30px -12px rgba(14,59,42,.35); }
+  @media (max-width: 860px) {
+    .steps li { grid-template-columns: 44px minmax(0, 1fr); }
+    .steps li::before { font-size: 40px; }
+    .steps .shot { grid-column: 1 / -1; }
+  }
+
+  /* ---------- install ---------- */
+  .os { display: flex; gap: 0; margin-top: 36px; border: 1px solid var(--grid); border-bottom: 0; width: fit-content; }
+  .os button { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 20px; border: 0; background: var(--panel); color: var(--ink-soft); cursor: pointer; }
+  .os button + button { border-left: 1px solid var(--grid); }
+  .os button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .term { position: relative; background: var(--ink); color: #E8F1EC; font-family: var(--mono); font-size: 14px; line-height: 1.85; padding: 22px 24px; overflow-x: auto; }
+  .term pre { margin: 0; }
+  .term .c { color: #8FB3A1; }
+  .term .p { color: #7FD3A6; user-select: none; }
+  .copy { position: absolute; top: 12px; right: 12px; font: inherit; font-family: 'Archivo', sans-serif; font-size: 13px; font-weight: 600; background: #ffffff1a; color: #fff; border: 1px solid #ffffff33; padding: 6px 12px; cursor: pointer; }
+  .copy:hover { background: #ffffff2e; }
+  .install-notes { margin-top: 22px; color: var(--ink-soft); max-width: 70ch; font-size: 15px; }
+  .install-notes code, .facts code { font-family: var(--mono); font-size: .88em; background: var(--panel); padding: 1px 5px; }
+
+  /* ---------- facts ---------- */
+  .facts { margin: 40px 0 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); border-top: 1px solid var(--grid); max-width: 880px; }
+  .facts dt, .facts dd { margin: 0; padding: 18px 0; border-bottom: 1px solid var(--grid); }
+  .facts dt { font-weight: 700; padding-right: 24px; }
+  .facts dd { color: var(--ink-soft); }
+  @media (max-width: 640px) {
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .facts dt { border-bottom: 0; padding-bottom: 0; }
+    .facts dd { padding-top: 4px; }
+  }
+
+  footer { border-top: 1px solid var(--grid); padding: 36px 0 48px; color: var(--ink-soft); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .wrap { padding: 0 18px; }
+    .hero { padding: 48px 0 60px; }
+    section { padding: 64px 0; }
+    .book-body { padding: 22px 18px; }
+    .shot { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1E7145"/><path d="M8 9h16M8 16h16M8 23h16M16 9v14" stroke="#fff" stroke-width="2.4"/></svg>
+      SAF-T para Excel
+    </a>
+    <nav aria-label="Secções">
+      <a href="#folhas">O que tem o Excel</a>
+      <a href="#como">Como se usa</a>
+      <a href="#instalar">Instalar</a>
+      <a class="gh" href="https://github.com/stargliderdev/saftparaexcel">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>O seu SAF-T, aberto em Excel.</h1>
+        <p class="lede">Escolha o ficheiro SAF-T (PT) exportado pelo seu programa de faturação e receba um livro Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no seu computador: o ficheiro não é enviado para lado nenhum.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
+            Descarregar (ZIP)
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/stargliderdev/saftparaexcel">Ver o código no GitHub</a>
+        </div>
+        <small>Gratuito, para macOS e Windows. Precisa do Python 3.</small>
+      </div>
+
+      <div class="convert" aria-label="Exemplo: linhas de uma fatura no SAF-T e as mesmas linhas no Excel">
+        <pre class="xml" id="xml"><span class="l"><span class="t">&lt;Invoice&gt;</span></span><span class="l">  <span class="t">&lt;InvoiceNo&gt;</span><span class="v">FR FR2026/118</span><span class="t">&lt;/InvoiceNo&gt;</span></span><span class="l">  <span class="t">&lt;InvoiceDate&gt;</span><span class="v">2026-03-14</span><span class="t">&lt;/InvoiceDate&gt;</span></span><span class="l" data-row="0">  <span class="t">&lt;Line&gt;</span> … <span class="v">Café</span> · <span class="v">2</span> · <span class="v">0.813</span> · <span class="v">23</span>%</span><span class="l" data-row="1">  <span class="t">&lt;Line&gt;</span> … <span class="v">Água 50cl</span> · <span class="v">1</span> · <span class="v">1.220</span> · <span class="v">23</span>%</span><span class="l" data-row="2">  <span class="t">&lt;Line&gt;</span> … <span class="v">Alojamento</span> · <span class="v">1</span> · <span class="v">94.340</span> · <span class="v">6</span>%</span><span class="l">  <span class="t">&lt;DocumentTotals&gt;</span>…</span><span class="l"><span class="t">&lt;/Invoice&gt;</span></span></pre>
+        <div class="arrow" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E7145" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </div>
+        <div class="sheet">
+          <table>
+            <thead>
+              <tr class="letters"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+              <tr class="names"><th class="rn">1</th><th>Numero</th><th>Artigo</th><th>Qtd.</th><th>Total s/</th><th>IVA</th><th>Total c/</th></tr>
+            </thead>
+            <tbody id="rows">
+              <tr><td class="rn">2</td><td>FR FR2026/118</td><td>Café</td><td class="n">2</td><td class="n">1,63</td><td class="n">0,37</td><td class="n">2,00</td></tr>
+              <tr><td class="rn">3</td><td>FR FR2026/118</td><td>Água 50cl</td><td class="n">1</td><td class="n">1,22</td><td class="n">0,28</td><td class="n">1,50</td></tr>
+              <tr><td class="rn">4</td><td>FR FR2026/118</td><td>Alojamento</td><td class="n">1</td><td class="n">94,34</td><td class="n">5,66</td><td class="n">100,00</td></tr>
+            </tbody>
+          </table>
+          <div class="sheet-tabs" aria-hidden="true"><span>SAF-t para Excel</span><span class="cur">Documentos de Venda</span><span>Artigos</span><span>Clientes</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="folhas">
+    <div class="wrap">
+      <h2>O que fica no Excel</h2>
+      <p class="lede">Uma folha por parte do SAF-T. Os documentos aparecem uma linha por artigo, com o IVA já calculado, prontos para filtrar, somar ou fazer tabelas dinâmicas. Escolha uma folha para ver as colunas.</p>
+
+      <div class="book">
+        <div class="book-body" id="book-body" role="tabpanel" aria-live="polite"></div>
+        <div class="book-tabs" role="tablist" aria-label="Folhas do livro Excel" id="book-tabs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como">
+    <div class="wrap">
+      <h2>Como se usa</h2>
+      <p class="lede">Três cliques, do ficheiro SAF-T ao Excel aberto.</p>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Abra o ficheiro SAF-T</h3>
+            <p>Clique em “Abre ficheiro” e escolha o XML. Também aceita o ficheiro comprimido (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.</p>
+          </div>
+          <figure class="shot"><img src="img/janela-principal.png" width="480" height="353" alt="Janela principal com a tabela de contagens e os botões Abre ficheiro, Converte o Ficheiro e Sair"></figure>
+        </li>
+        <li>
+          <div>
+            <h3>Converta e escolha onde gravar</h3>
+            <p>Clique em “Converte o Ficheiro”. A tabela mostra quantos clientes, artigos e documentos foram lidos. No fim escolha o nome e a pasta do Excel; a aplicação lembra-se da última pasta usada.</p>
+          </div>
+          <figure class="shot"><img src="img/gravar.png" width="589" height="389" alt="Janela Gravar o ficheiro Excel com o nome do ficheiro, a pasta de destino e atalhos para pastas"></figure>
+        </li>
+        <li>
+          <div>
+            <h3>Abra no Excel</h3>
+            <p>Abra o ficheiro diretamente no Excel ou mostre-o no Finder (Explorador no Windows).</p>
+          </div>
+          <figure class="shot"><img src="img/concluido.png" width="484" height="265" alt="Janela Conversão concluída com o resumo e os botões Fechar, Mostrar no Finder e Abrir no Excel"></figure>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <h2>Instalar</h2>
+      <p class="lede">A aplicação é escrita em Python. Instale-a uma vez com os comandos abaixo; depois basta o último comando para a abrir.</p>
+
+      <div class="os" role="tablist" aria-label="Sistema operativo">
+        <button role="tab" aria-selected="true" data-os="mac">macOS</button>
+        <button role="tab" aria-selected="false" data-os="win">Windows</button>
+      </div>
+      <div class="term" id="term-mac">
+        <button class="copy" data-copy="mac">Copiar</button>
+<pre><span class="c"># Python com Tkinter (via Homebrew)</span>
+<span class="p">$ </span>brew install python python-tk git
+
+<span class="c"># Descarregar e preparar</span>
+<span class="p">$ </span>git clone https://github.com/stargliderdev/saftparaexcel.git
+<span class="p">$ </span>cd saftparaexcel
+<span class="p">$ </span>python3 -m venv .venv
+<span class="p">$ </span>source .venv/bin/activate
+<span class="p">$ </span>pip install -r requirements.txt
+
+<span class="c"># Abrir a aplicação</span>
+<span class="p">$ </span>python main.py</pre>
+      </div>
+      <div class="term" id="term-win" hidden>
+        <button class="copy" data-copy="win">Copiar</button>
+<pre><span class="c"># Instale o Python 3 de python.org (inclui o Tkinter)
+# e marque "Add python.exe to PATH" durante a instalação.</span>
+
+<span class="c"># Descarregar e preparar (PowerShell)</span>
+<span class="p">&gt; </span>git clone https://github.com/stargliderdev/saftparaexcel.git
+<span class="p">&gt; </span>cd saftparaexcel
+<span class="p">&gt; </span>py -m venv .venv
+<span class="p">&gt; </span>.venv\Scripts\Activate.ps1
+<span class="p">&gt; </span>pip install -r requirements.txt
+
+<span class="c"># Abrir a aplicação</span>
+<span class="p">&gt; </span>python main.py</pre>
+      </div>
+      <p class="install-notes">Sem o Git, use o botão <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprima a pasta e corra os comandos a partir de <code>cd</code>. No macOS use o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
+    </div>
+  </section>
+
+  <section id="notas">
+    <div class="wrap">
+      <h2>Bom saber</h2>
+      <dl class="facts">
+        <dt>Ficheiros aceites</dt>
+        <dd>SAF-T (PT) versão 1.04_01, de faturação ou de contabilidade (nesse caso preenche também as folhas Contas, Diários e Transações). XML simples ou comprimido.</dd>
+        <dt>Acentos e encoding</dt>
+        <dd>Muitos programas escrevem <code>windows-1252</code> no cabeçalho do XML mas gravam o ficheiro em UTF-8. A aplicação deteta o encoding real, por isso os nomes com acentos aparecem corretos.</dd>
+        <dt>Notas de crédito e anulados</dt>
+        <dd>As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha, com o estado “A”, para poder filtrá-los.</dd>
+        <dt>Privacidade</dt>
+        <dd>A conversão é feita no seu computador. O ficheiro SAF-T e o Excel não são enviados para nenhum servidor.</dd>
+        <dt>Requisitos</dt>
+        <dd>Python 3 com Tkinter e os pacotes <code>openpyxl</code> e <code>py7zr</code>.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SAF-T para Excel, por <a href="https://github.com/stargliderdev">stargliderdev</a></span>
+    <span><a href="https://github.com/stargliderdev/saftparaexcel/issues">Reportar um problema</a></span>
+  </div>
+</footer>
+
+<script>
+  // ---------- folhas do livro ----------
+  const SHEETS = [
+    ['SAF-t para Excel', 'A primeira folha: dados da empresa e do ficheiro, incluindo o período, o programa de faturação e o certificado.',
+      ['Empresa','Contribuinte','Morada','Localidade','Código Postal','Ano Fiscal','Data de inicio','Data de Fim','Programa','Certificado']],
+    ['Documentos de Venda', 'Faturas, faturas-recibo e notas de crédito, uma linha por artigo, com cliente, valores, IVA, isenções, ATCUD e meio de pagamento.',
+      ['Numero','Data','Cliente','Morada','Localidade','Codigo Postal','NIF','Código','Artigo','Qtd.','Und.','P. Un.','Total s/','IVA','Total c/','Taxa IVA','Data/Hora','Cod. Isenção','Motivo Isenção','AT-CUD','Descrição Suplementar','Documentos de Origem','M. Pagamento','Familia','Op. Fecho','Pais','Série','Documento','Estado','Estabelecimento','NIF de Origem']],
+    ['Pagamentos', 'Recibos, com o valor, o meio de pagamento e a fatura a que se referem.',
+      ['No do Recibo','Data','Contribuinte','Nome','Valor','Metodo de Pagamento','Factura de Origem','Data da Factura','Pais','Estabelecimento','NIF de Origem']],
+    ['Documentos de Trabalho', 'Consultas de mesa, pró-formas e outros documentos de trabalho, linha a linha.',
+      ['Numero','Data','Cliente','Morada','Localidade','Codigo Postal','NIF','Código','Artigo','Qtd.','Und.','P. Un.','Total s/','IVA','Total c/','Taxa IVA','Data/Hora','Cod. Isenção','Motivo Isenção','AT-CUD','Descrição Suplementar','Doc. Origem','Familia','Op. Fecho','Pais','Série','Documento','Estabelecimento','NIF de Origem']],
+    ['Movimentação de Mercadorias', 'Guias de remessa e de transporte, com artigos, quantidades e valores.',
+      ['Numero','Data','Cliente','Morada','Localidade','Codigo Postal','NIF','Código','Artigo','N/S','Qtd.','Und.','P. Un.','Valor','Taxa de IVA','Data/Hora','Cod. Isenção','Motivo Isenção','AT-CUD','Descrição Suplementar','Familia','Op. Fecho','Pais','Série','Documento','Estabelecimento','NIF de Origem']],
+    ['Artigos', 'Um resumo por artigo: quantidade vendida, devoluções e valores com e sem IVA.',
+      ['Código','Nome','Familia','Quantidade','Devoluções','Stock','Credito','Debito','Saldo','Credito c/','Débito c/','Saldo c/','Tipo de Artigo']],
+    ['Clientes', 'Um resumo por cliente: número de faturas e de notas de crédito e valor total.',
+      ['NIF','Nome','Morada','Localidade','Codigo Postal','Credito','Débito','Facturas','N. Crédito','Saldo','Pais']],
+    ['Contas', 'O plano de contas com os saldos de abertura e de fecho, no SAF-T de contabilidade.',
+      ['Conta','Nome','Saldo Devedor de Abertura','Saldo Credor de Abertura','Saldo Devedor de Fecho','Saldo Credor de Fecho','Categoria','Grupo','Taxonomia']],
+    ['Transações', 'Os lançamentos contabilísticos, no SAF-T de contabilidade.',
+      ['Transação','Mês','Data','Operador','Descrição','Documento','Tipo','Data de Entrada','Conta Cliente','Conta Fornecedor']],
+    ['Diários', 'Os diários contabilísticos, no SAF-T de contabilidade.', []],
+    ['Fornecedores', 'Um resumo por fornecedor, quando o SAF-T os inclui.',
+      ['NIF','Nome','Morada','Localidade','Codigo Postal','Credito','Débito','Facturas','N. Crédito','Saldo','Pais']],
+  ];
+  const tabs = document.getElementById('book-tabs');
+  const body = document.getElementById('book-body');
+  function showSheet(i, focus) {
+    const [name, text, cols] = SHEETS[i];
+    body.innerHTML = '';
+    const h = document.createElement('h3'); h.textContent = name;
+    const p = document.createElement('p'); p.textContent = text;
+    const c = document.createElement('div'); c.className = 'cols';
+    cols.forEach(col => { const s = document.createElement('span'); s.textContent = col; c.appendChild(s); });
+    body.append(h, p);
+    if (cols.length) body.append(c);
+    [...tabs.children].forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+    if (focus) tabs.children[i].focus();
+  }
+  SHEETS.forEach(([name], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.textContent = name;
+    b.addEventListener('click', () => showSheet(i));
+    b.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') showSheet((i + 1) % SHEETS.length, true);
+      if (e.key === 'ArrowLeft') showSheet((i - 1 + SHEETS.length) % SHEETS.length, true);
+    });
+    tabs.appendChild(b);
+  });
+  showSheet(1);
+
+  // ---------- macOS / Windows ----------
+  document.querySelectorAll('.os button').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('.os button').forEach(b => b.setAttribute('aria-selected', b === btn));
+    document.getElementById('term-mac').hidden = btn.dataset.os !== 'mac';
+    document.getElementById('term-win').hidden = btn.dataset.os !== 'win';
+  }));
+  if (/Win/.test(navigator.platform)) document.querySelector('.os [data-os="win"]').click();
+
+  // ---------- copiar comandos ----------
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const lines = document.querySelector('#term-' + btn.dataset.copy + ' pre').innerText.split('\n');
+    const cmds = lines.filter(l => /^(\$|>) /.test(l)).map(l => l.slice(2)).join('\n');
+    try { await navigator.clipboard.writeText(cmds); btn.textContent = 'Copiado'; }
+    catch (e) { btn.textContent = 'Selecione e copie'; }
+    setTimeout(() => btn.textContent = 'Copiar', 1800);
+  }));
+
+  // ---------- conversão no topo: cada linha XML passa para uma linha do Excel ----------
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rows = [...document.querySelectorAll('#rows tr')];
+    const lines = [...document.querySelectorAll('#xml .l[data-row]')];
+    rows.forEach(r => r.classList.add('wait'));
+    rows.forEach((r, i) => {
+      setTimeout(() => {
+        lines.forEach(l => l.classList.toggle('on', l.dataset.row == i));
+        r.classList.remove('wait'); r.classList.add('fresh');
+        setTimeout(() => r.classList.remove('fresh'), 900);
+      }, 700 + i * 750);
+    });
+    setTimeout(() => lines.forEach(l => l.classList.remove('on')), 700 + rows.length * 750 + 400);
+  })();
+</script>
+</body>
+</html>

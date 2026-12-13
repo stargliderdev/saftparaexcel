@@ -1,0 +1,86 @@
+# SAF-T para Excel
+
+Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel, com vendas, clientes, artigos e documentos de trabalho, linha a linha. A conversão é feita no seu computador: o ficheiro não é enviado para nenhum servidor.
+
+Página do projeto: <https://stargliderdev.github.io/saftparaexcel/>
+
+![Janela principal do SAF-T para Excel](docs/img/janela-principal.png)
+
+## O que fica no Excel
+
+| Folha | Conteúdo |
+|---|---|
+| SAF-t para Excel | Dados da empresa e do ficheiro: NIF, período, programa de faturação e certificado |
+| Documentos de Venda | Faturas, faturas-recibo e notas de crédito, uma linha por artigo, com IVA, isenções, ATCUD e meio de pagamento |
+| Pagamentos | Recibos, com o valor, o meio de pagamento e a fatura de origem |
+| Documentos de Trabalho | Consultas de mesa, pró-formas e outros documentos de trabalho, linha a linha |
+| Movimentação de Mercadorias | Guias de remessa e de transporte |
+| Artigos | Resumo por artigo: quantidades, devoluções e valores com e sem IVA |
+| Clientes | Resumo por cliente: faturas, notas de crédito e saldo |
+| Fornecedores | Resumo por fornecedor, quando o SAF-T os inclui |
+| Contas, Transações, Diários | Plano de contas e lançamentos, no SAF-T de contabilidade |
+
+As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha com o estado `A`.
+
+## Instalar
+
+É preciso o Python 3 com Tkinter.
+
+### macOS
+
+Use o Python do Homebrew. O Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.
+
+```bash
+brew install python python-tk git
+git clone https://github.com/stargliderdev/saftparaexcel.git
+cd saftparaexcel
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+### Windows
+
+Instale o Python 3 de [python.org](https://www.python.org/downloads/) (inclui o Tkinter) e marque “Add python.exe to PATH”. Depois, no PowerShell:
+
+```powershell
+git clone https://github.com/stargliderdev/saftparaexcel.git
+cd saftparaexcel
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python main.py
+```
+
+Sem o Git, descarregue o [ZIP](https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip), descomprima-o e corra os comandos a partir de `cd`.
+
+## Usar
+
+1. **Abre ficheiro**: escolha o XML do SAF-T. Também aceita ficheiros comprimidos (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
+2. **Converte o Ficheiro**: a tabela mostra quantos clientes, artigos e documentos foram lidos. No fim escolha o nome e a pasta do Excel.
+3. **Abrir no Excel** ou **Mostrar no Finder** (Explorador no Windows).
+
+A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou um Excel (em `settings.json`).
+
+## Estrutura do projeto
+
+| Ficheiro | Função |
+|---|---|
+| `main.py` | Janela principal (Tkinter) |
+| `ui_dialogs.py` | Janelas “Gravar o ficheiro Excel” e “Conversão concluída”, e os botões |
+| `settings.py` | Guarda as últimas pastas usadas |
+| `saft.py`, `parse_file.py` | Leitura do XML e deteção do encoding |
+| `customers.py`, `suppliers.py`, `products.py`, `sales.py`, `payments.py`, `work_documents.py`, `movements.py`, `accounts.py`, `journals.py` | Leitura de cada parte do SAF-T para a base de dados |
+| `sql_lite_init.py`, `sqlite_crud.py`, `crud.py`, `lib_sqlite.py`, `scripts.py` | Base de dados SQLite temporária (`db/`) |
+| `excel.py`, `intro_sheet.py`, `stock.py` | Criação do livro Excel |
+| `stdio.py` | Caminhos, descompressão e nome do ficheiro Excel |
+| `docs/` | Página do projeto (GitHub Pages) |
+
+As pastas `tmp/`, `db/` e `excel/` são criadas pela aplicação e não vão para o repositório, porque contêm dados dos ficheiros convertidos.
+
+## Página do projeto (GitHub Pages)
+
+A página está em `docs/`. Para a publicar: no GitHub, **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**, o ramo `main` e a pasta `/docs`.
+
+As fontes da página (Archivo e JetBrains Mono) estão em `docs/fonts/` e usam a SIL Open Font License.
