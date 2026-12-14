@@ -17,7 +17,8 @@ import zipfile
 from os.path import basename
 from operator import itemgetter
 
-from py7zr import py7zr
+import gzip
+import py7zr
 
 import header
 import parameters as gl
@@ -85,42 +86,106 @@ def zip_file(filename):
     return dum + '.gz'
 
 
+# ---- descompressão: tudo vai para a pasta de trabalho (gl.WORKING_DIR) ----
+DATA_EXT = ('.xml', '.csv')
+
+
+def _extract_dir():
+    d = os.path.join(gl.WORKING_DIR, '_extrair')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    return d
+
+
+def _collect(src_dir):
+    """Move os .xml/.csv extraídos (de qualquer subpasta) para a pasta de trabalho.
+    Ignora os ficheiros auxiliares do macOS (__MACOSX, ._nome)."""
+    found = 0
+    for root, dirs, files in os.walk(src_dir):
+        if '__MACOSX' in root:
+            continue
+        for f in files:
+            if f.startswith(('._', '!')) or not f.lower().endswith(DATA_EXT):
+                continue
+            base, ext = os.path.splitext(f)
+            dest, k = os.path.join(gl.WORKING_DIR, f), 1
+            while os.path.exists(dest):
+                dest, k = os.path.join(gl.WORKING_DIR, f'{base}_{k}{ext}'), k + 1
+            shutil.move(os.path.join(root, f), dest)
+            found += 1
+    shutil.rmtree(src_dir, ignore_errors=True)
+    if not found:
+        print('o ficheiro comprimido não tem nenhum .xml ou .csv')
+    return found > 0
+
+
 def un_zip_file(file_to_decompress):
-    # full path
-    head, tail = os.path.split(file_to_decompress)
+    d = _extract_dir()
     try:
         with zipfile.ZipFile(file_to_decompress, 'r') as zip_ref:
-            zip_ref.extractall(gl.WORKING_DIR)
-    except zipfile.BadZipfile:
+            zip_ref.extractall(d)
+    except zipfile.BadZipFile:
         print('não é um ficheiro zip')
+        shutil.rmtree(d, ignore_errors=True)
         return False
-    return True
+    return _collect(d)
 
 
 def un_7z_file(file_to_decompress):
-    head, tail = os.path.split(file_to_decompress)
+    d = _extract_dir()
     try:
         with py7zr.SevenZipFile(file_to_decompress, mode='r') as seven7z:
-            seven7z.extractall(head)
+            seven7z.extractall(path=d)
     except py7zr.exceptions.Bad7zFile:
         print('não é um ficheiro 7zip')
-        # todo cria um ficheiro de titulo erro e o erro dentro
-        # TODO grava o evento na bd
+        shutil.rmtree(d, ignore_errors=True)
+        return False
+    return _collect(d)
+
+
+def un_targz_file(file_to_decompress):
+    """.tgz, .tar.gz, .tar.bz2"""
+    d = _extract_dir()
+    try:
+        with tarfile.open(file_to_decompress) as tf:
+            try:
+                tf.extractall(d, filter='data')   # Python 3.12+: bloqueia caminhos perigosos
+            except TypeError:
+                tf.extractall(d)
+    except tarfile.TarError:
+        print('não é um ficheiro tar')
+        shutil.rmtree(d, ignore_errors=True)
+        return False
+    return _collect(d)
+
+
+def _single_file_name(file_to_decompress, suffix_len):
+    """saft.xml.gz -> saft.xml ; saft.gz -> saft.xml"""
+    name = os.path.basename(file_to_decompress)[:-suffix_len]
+    if not name.lower().endswith(DATA_EXT):
+        name += '.xml'
+    return os.path.join(gl.WORKING_DIR, name)
+
+
+def un_bzip_file(file_to_decompress):
+    try:
+        with bz2.BZ2File(file_to_decompress) as fr, \
+                open(_single_file_name(file_to_decompress, 4), 'wb') as fw:
+            shutil.copyfileobj(fr, fw)
+    except OSError:
+        print('não é um ficheiro bz2')
         return False
     return True
 
 
-def un_targz_file(file_to_decompress):
-    head, tail = os.path.split(file_to_decompress)
-    file = tarfile.open(file_to_decompress)
-    file.extractall(head)
-    file.close()
-    return True
-
-
-def un_bzip_file(filo_to_decompress):
-    with bz2.BZ2File(filo_to_decompress) as fr, open(filo_to_decompress[:-4] + '.xml', "wb") as fw:
-        shutil.copyfileobj(fr, fw)
+def un_gzip_file(file_to_decompress):
+    try:
+        with gzip.open(file_to_decompress) as fr, \
+                open(_single_file_name(file_to_decompress, 3), 'wb') as fw:
+            shutil.copyfileobj(fr, fw)
+    except OSError:
+        print('não é um ficheiro gzip')
+        return False
     return True
 
 
@@ -138,47 +203,39 @@ def zip_file():  # Apagar
         print('erro')
     finally:
         zf.close()
-    print('COMPRESSED:', tail)
+    # print('COMPRESSED:', tail)
 
 
 def decompress_file(file_to_check):
     """
-            descompacta os ficheiros
+            descompacta os ficheiros para a pasta de trabalho
+            aceita .xml .csv .zip .7z .gz .bz2 .tgz .tar.gz .tar.bz2
     """
-    head, tail = os.path.split(file_to_check)
-    filename, file_extension = os.path.splitext(tail)
-    file_extension = file_extension[1:].lower()
-    if file_extension in ['7z', 'zip', 'ZIP', 'bz2', 'tgz', 'xml', 'XML', 'tgz', 'TGZ', 'gz',
-                          'GZ', 'bz2', 'BZ2','csv','CSV']:
-        if file_extension == '7z':
-            a = un_7z_file(file_to_check)
-        elif file_extension == 'zip':
-            a = un_zip_file(file_to_check)
-        elif file_extension == 'bz2':
-            a = un_bzip_file(file_to_check)
-        elif file_extension == 'tgz':
-            a = un_targz_file(file_to_check)
-        elif file_extension == 'xml':
-            shutil.copy(file_to_check, gl.WORKING_DIR)
-            a = True
-        if not a:
-            #  se houve um problema na descompactação devolve Falso
-            return False
-        dirname = gl.WORKING_DIR + '/'
-        ext = ('.xml', '.XML', '.csv', '.CSV')
-        files_list = []
-        for files in os.listdir(dirname):
-            a = files.find('!')
-            if a >= 0:
-                pass
-            else:
-                if files.endswith(ext):
-                    files_list.append(rename_file(gl.SAFT_PATH + gl.WORKING_DIR +  files))
-                else:
-                    continue
-        return True
+    ext = os.path.splitext(file_to_check)[1][1:].lower()
+    if ext in ('xml', 'csv'):
+        shutil.copy(file_to_check, gl.WORKING_DIR)
+        a = True
+    elif ext == '7z':
+        a = un_7z_file(file_to_check)
+    elif ext == 'zip':
+        a = un_zip_file(file_to_check)
+    elif ext == 'tgz' or (ext in ('gz', 'bz2') and tarfile.is_tarfile(file_to_check)):
+        a = un_targz_file(file_to_check)
+    elif ext == 'bz2':
+        a = un_bzip_file(file_to_check)
+    elif ext == 'gz':
+        a = un_gzip_file(file_to_check)
     else:
         return False
+    if not a:
+        #  se houve um problema na descompactação devolve Falso
+        return False
+    for files in os.listdir(gl.WORKING_DIR):
+        if files.find('!') >= 0:
+            continue
+        if files.lower().endswith(DATA_EXT):
+            rename_file(gl.SAFT_PATH + gl.WORKING_DIR + files)
+    return True
 
 
 def rename_file(input_file):
@@ -329,10 +386,10 @@ def load_json(file_path):
         with open(file_path, encoding='utf-8') as f:
             d = json.load(f)
     except FileNotFoundError:
-        print('Erro #335', os.path.basename(__file__))
-        print('file path')
+        # print('Erro #335', os.path.basename(__file__))
+        # print('file path')
 
-        print(file_path)
+        # print(file_path)
         exit(1)
     return d
 
@@ -411,7 +468,10 @@ def make_xls_file_name():
 def delete_all_files(dir_where):
     files = glob.glob(dir_where + '/*')
     for f in files:
-        os.remove(f)
+        if os.path.isdir(f):
+            shutil.rmtree(f, ignore_errors=True)
+        else:
+            os.remove(f)
 
 def read_file_as_string():
     with open('', encoding='Windows-1252') as file:
@@ -419,7 +479,7 @@ def read_file_as_string():
     lines = data.split('\r\n')
     with open('', 'w') as f:
         for line in lines:
-            print (line)
+            # print (line)
             f.write(f"{line}\n")
     return data
 
@@ -427,7 +487,7 @@ def write_field(value, ext, name='00000'):
     filename = gl.WORKING_DIR + id_generator() + ext
     filename = gl.WORKING_DIR + name + ext
     f = open(filename, 'w', encoding='utf-8')
-    print(str(value), file=f)  # Python 3.x
+    # print(str(value), file=f)  # Python 3.x
 
 
 def id_generator(size=6, chars=string.ascii_uppercase + string.digits):

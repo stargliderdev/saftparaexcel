@@ -42,9 +42,9 @@ def insert_jornals(file_pointers):
             #
         pointer_line += 1
 
-    print('{:>14}'.format('DIARIOS:'), '{:>11}'.format(gl.JOURNAL_COUNT))
-    print('{:>14}'.format('TRANSAÇÕES:'), '{:>11}'.format(gl.TRANSACTIONS_COUNTS))
-    print('{:>14}'.format('LINHAS:'), '{:>11}'.format(gl.TR_LINES_COUNT))
+    # print('{:>14}'.format('DIARIOS:'), '{:>11}'.format(gl.JOURNAL_COUNT))
+    # print('{:>14}'.format('TRANSAÇÕES:'), '{:>11}'.format(gl.TRANSACTIONS_COUNTS))
+    # print('{:>14}'.format('LINHAS:'), '{:>11}'.format(gl.TR_LINES_COUNT))
     gl.GLOBAL_DICT['journals'] = gl.JOURNAL_COUNT
     gl.GLOBAL_DICT['transactions'] = gl.TRANSACTIONS_COUNTS
     gl.GLOBAL_DICT['tr_lines'] = gl.TR_LINES_COUNT
@@ -88,8 +88,8 @@ def transaction_insert(start, end, journal_id):
             try:
                 data += (d['description'],)
             except KeyError:
-                print ('Erro em journals.py #97 sem descrição')
-                print(d)
+                # print ('Erro em journals.py #97 sem descrição')
+                # print(d)
                 exit (99)
             data += (d['doc_archival_number'],)
             data += (d['transaction_type'],)
@@ -278,11 +278,7 @@ def create_excel():
         except NameError:
             gl.GLOBAL_DICT['mail_subject'] = 'Erro grave no ficheiro ao gerar o EXCEL' + gl.GLOBAL_DICT['working_dir']
             gl.GLOBAL_DICT['body_mail'] = 'make zebra' + html.saft_footer()
-            if gl.NO_MAIL:
-                print(gl.GLOBAL_DICT['mail_subject'])
-                print(gl.GLOBAL_DICT['body_mail'])
-            else:
-                send_fallback_mail()
+
     if gl.LEDGER:
         """é de contabilidade  continua"""
         pass

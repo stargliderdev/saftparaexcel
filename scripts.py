@@ -31,8 +31,8 @@ def run_script(script_list, debug=False):
             conn.commit()
             conn.close()
     except Exception as e:
-        print("\nAn exception occurred:", e)
-        print('WRITE EXECUTE SCRIPT \n', script)
+        # print("\nAn exception occurred:", e)
+        # print('WRITE EXECUTE SCRIPT \n', script)
         # log_crud.write_error('WRITE EXECUTE SCRIPT \n' + str(e) + script)
         exit(2)
 

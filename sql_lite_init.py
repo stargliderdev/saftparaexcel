@@ -13,8 +13,8 @@ def init_database():
     try:
         conn = sqlite3.connect(gl.DATABASE)
     except Exception as e:
-        print(e)
-        print(gl.DATABASE)
+        # print(e)
+        # print(gl.DATABASE)
         print('exit')
         exit(99)
     cursor = conn.cursor()

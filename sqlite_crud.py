@@ -18,10 +18,10 @@ def execute_query(sql, data=None, debug=False):
         conn.commit()
         conn.close()
     except Exception as e:
-        print("An exception occurred:", e)
-        print('EXECUTE QUERY ', sql)
-        print('DATA', data)
-        print('\nEND DUMP')
+        # print("An exception occurred:", e)
+        # print('EXECUTE QUERY ', sql)
+        # print('DATA', data)
+        # print('\nEND DUMP')
         # envia em mail de fall back
         if gl.NO_MAIL == True:
             pass
@@ -50,9 +50,9 @@ def record_to_dict(sql):
     try:
         dum = record_dic[0]
     except IndexError:
-        print()
-        print('ERRO NO record_to_dict')
-        print('   SQL:', sql)
+        # print()
+        # print('ERRO NO record_to_dict')
+        # print('   SQL:', sql)
         # exit(99)
         dum = {}
     return dum
@@ -72,9 +72,9 @@ def query_many(sql, data=None):
             xl.append(n)
         conn.close()
     except Exception as e:
-        print(e, '\n SQL-> ' + sql, '\n DATA '
-                                    '\n *** query_main #69 ***')
-        print('exit')
+        # print(e, '\n SQL-> ' + sql, '\n DATA '
+        #                             '\n *** query_main #69 ***')
+        # print('exit')
         exit()
     return xl
 
@@ -93,11 +93,11 @@ def query_one(sql, data=None):
             xl = cur.fetchone()
         conn.close()
     except Exception as e:
-        print(e, '\n SQL-> ' + sql, '\n DATA ',
-              '\n *** query_main #98 ***\n',
-              'DATABASE:',gl.DATABASE
-              )
-        print('exit')
+        # print(e, '\n SQL-> ' + sql, '\n DATA ',
+        #       '\n *** query_main #98 ***\n',
+        #       'DATABASE:',gl.DATABASE
+        #       )
+        # print('exit')
         exit()
     return xl
 

@@ -95,7 +95,7 @@ def database_to_excel():
     save_workbook()
     end_time = time.time()
     total_execution_time = total_execution_time + end_time - start_time
-    print('{:>14}'.format('FILE XLS:'), gl.GLOBAL_DICT['excel_file'][gl.GLOBAL_DICT['excel_file'].rfind('/')+1:])
+    # print('{:>14}'.format('FILE XLS:'), gl.GLOBAL_DICT['excel_file'][gl.GLOBAL_DICT['excel_file'].rfind('/')+1:])
     gl.GLOBAL_DICT['excel_file_size'] = os.path.getsize(gl.GLOBAL_DICT['excel_file'])
     gl.GLOBAL_DICT['excel_file'] = gl.GLOBAL_DICT['excel_file'][gl.GLOBAL_DICT['excel_file'].rfind('/')+1:]
     gl.GLOBAL_DICT['to_excel_time'] = stdio.seconds_to_hours(total_execution_time)
@@ -140,7 +140,7 @@ def stock_count_to_excel():
     dum_xls = gl.GLOBAL_DICT['excel_file']
     end_time = time.time()
     total_execution_time = total_execution_time + end_time - start_time
-    print('{:>14}'.format('FILE XLS:'), dum_xls[dum_xls.rfind('/') + 1:])
+    # print('{:>14}'.format('FILE XLS:'), dum_xls[dum_xls.rfind('/') + 1:])
     gl.GLOBAL_DICT['excel_file'] = dum_xls[dum_xls.rfind('/') + 1:]
     gl.GLOBAL_DICT['excel_file_size'] = os.path.getsize(dum_xls)
     gl.GLOBAL_DICT['to_excel_time'] = stdio.seconds_to_hours(total_execution_time)

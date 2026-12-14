@@ -1,5 +1,4 @@
 import os
-from pprint import pprint
 
 import openpyxl
 from openpyxl.styles import Font

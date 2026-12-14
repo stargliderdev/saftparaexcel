@@ -32,7 +32,7 @@ def get_account(file_pointers):
                      closing_debit_balance, closing_credit_balance, grouping_category, grouping_code, taxonomy_code)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'''
     scripts.many(sql, account_list)
-    print('{:>14}'.format('CONTAS:'), '{:>6}'.format(len(account_list)))
+    # print('{:>14}'.format('CONTAS:'), '{:>6}'.format(len(account_list)))
     gl.GLOBAL_DICT['accounts'] = len(account_list)
 
     return len(account_list)

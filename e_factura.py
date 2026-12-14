@@ -372,14 +372,14 @@ def efatura_parser(file_to_process):
     a = first_line.find('Benefício Provisório')
     if a>-1:
         """ CVS Dedutiveis"""
-        print('DETUTIVE')
+        # print('DETUTIVE')
         file_type = 'IRS'
         efactura_irs_database(file_in_memory)
         flag = True
     a = first_line.find('Forncecedor')
     if a >-1 :
         """ CVS Actividade"""
-        print('PROFISSIONAL')
+        # print('PROFISSIONAL')
         flag = True
     a = first_line.find('Comunicação')
     if a >-1 :

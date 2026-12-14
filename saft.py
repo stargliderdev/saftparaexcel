@@ -60,13 +60,13 @@ def read_file_old(file_name):
             gl.SAFT_FILE_RAW = f.readlines()
             gl.SAFT_FILE_DATA = []
     except (UnicodeDecodeError, LookupError):
-        print('Há um erro no encoding vou forçar UTF-8 ' )
+        # print('Há um erro no encoding vou forçar UTF-8 ' )
         try:
             with open(file_name, encoding="utf-8") as f:
                 gl.SAFT_FILE_RAW = f.readlines()
                 gl.SAFT_FILE_DATA = []
         except UnicodeDecodeError:
-            print('erro muito grave de carregamento do ficheiro')
+            # print('erro muito grave de carregamento do ficheiro')
             stdio.write_error_to_file()
             # log_crud.write_error('erro muito grave de carregamento do ficheiro')
             return False
@@ -179,10 +179,10 @@ def get_header(file_pointers, file_name):
         header_dict['company_name'] = header_dict['company_name'].replace('amp;', 'E')
     except Exception as e:
         # não tem company name, portanto não é um saft
-        print('Erro ', str(e),' #197')
-        import pprint
-        pprint.pprint(header_dict)
-        print('------------------')
+        # print('Erro ', str(e),' #197')
+        # import pprint
+        # pprint.pprint(header_dict)
+        # print('------------------')
         exit(205)
     try:
         header_dict['business_name'] = header_dict['business_name'].replace('amp;', 'E')
@@ -245,7 +245,7 @@ def tag_to_dict_v1(n, prefix=''):
     except IndexError:
         """ tem de devolver sempre um dicionário"""
         dum = {'error': str(n)}
-    print('-----------')
+    # print('-----------')
     return dum
 
 

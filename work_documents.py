@@ -58,7 +58,7 @@ def process_work_documents(start, end):
             try:  # apanha um erro no ATCUD que fica em 3 linhas
                 header_dic.update(saft.tag_to_dict(line))
             except ValueError:
-                print('ERRO em stock_mov.py', 'VAR: line', repr(line))
+                # print('ERRO em stock_mov.py', 'VAR: line', repr(line))
                 exit(1)
         if line.find('<Line>') > -1:
             break
@@ -199,18 +199,6 @@ def insert_work_doc_lines(head_dic, line_dic):
         data += (float(line_dic['debit_amount']) * -1,)  # o campo amount tem um valor positivo ou negativo
         data += (0.0,)
         data += (float(line_dic['debit_amount']) * -1,)
-
-    #  v1
-    """try:
-        data += (float(line_dic['debit_amount']) * -1,)  # o campo amount tem um valor positivo ou negativo
-        data += (0.0,)
-        data += (float(line_dic['debit_amount']) * -1,)
-        print('- D', line_dic['debit_amount'])
-    except KeyError:
-        print('+ C', float(line_dic['credit_amount']))
-        data += (float(line_dic['credit_amount']),)  # o campo amount tem um valor positivo ou negativo
-        data += (float(line_dic['credit_amount']),)
-        data += (0.0,)"""
 
     try:
         data += (line_dic['tax_type'],)

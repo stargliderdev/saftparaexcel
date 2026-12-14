@@ -47,6 +47,8 @@ class MyFrame(tk.Tk):
             self.iconphoto(True, self._icon)
         except tk.TclError:
             pass
+        # cursor durante a conversão: a abelha (Windows e macOS)
+        self.busy_cursor = ui_dialogs.load_bee_cursor(self, resource_path(os.path.join('assets', 'bee.cur')))
         self.files_list = []
         self.cnt = 0
         self.ui_queue = queue.Queue()   # pedidos da conversão (outra thread) para a janela
@@ -93,7 +95,7 @@ class MyFrame(tk.Tk):
         self.clock_var = tk.StringVar(value='00:00')
         self.clock_label = ttk.Label(clock, textvariable=self.clock_var, font=big, foreground='#9CA3AF')
         self.clock_label.pack(anchor=tk.W, pady=(2, 8))
-        self.progress = ttk.Progressbar(clock, mode='indeterminate', length=200)
+        self.progress = ttk.Progressbar(clock, mode='determinate', maximum=100, value=0, length=200)
         self.progress.pack(anchor=tk.W, fill=tk.X)
         self.status_var = tk.StringVar(value='')
         ttk.Label(clock, textvariable=self.status_var, font=small, foreground='#6B7280',
@@ -195,6 +197,7 @@ class MyFrame(tk.Tk):
             self.set_cell(n, 1, 0)
         self.clock_var.set('00:00')
         self.clock_label.configure(foreground='#9CA3AF')
+        self.progress.configure(mode='determinate', value=0)
         self.status_var.set('')
 
     def on_close(self):
@@ -219,24 +222,42 @@ class MyFrame(tk.Tk):
         self.clock_var.set('00:00')
         self.clock_label.configure(foreground='#1E7145')
         self.status_var.set('A preparar…')
+        if self.busy_cursor:
+            self.configure(cursor=self.busy_cursor)   # abelha enquanto converte
+        self.progress.configure(mode='indeterminate')   # barra em movimento enquanto converte
         self.progress.start(12)
         threading.Thread(target=self._convert_worker, args=(list(self.files_list),), daemon=True).start()
 
     def _convert_worker(self, files):
         """Corre noutra thread: não pode tocar na janela diretamente (usa self.ui)."""
+        info = {'compressed': 0, 'xml_size': 0, 'xml_lines': 0, 'xml_files': 0}
         try:
             sql_lite_init.init_database()
             stdio.delete_all_files(gl.WORKING_DIR)
             for n in files:
-                stdio.decompress_file(n)
-            for file_name in os.listdir(gl.WORKING_DIR):
+                if not n.lower().endswith(('.xml', '.csv')):
+                    info['compressed'] += os.path.getsize(n)
+                if n.lower().endswith(('.xml', '.csv')):
+                    self.ui(self.set_status, 'A copiar o ficheiro…')
+                else:
+                    self.ui(self.set_status, 'A descomprimir…')
+                if not stdio.decompress_file(n):
+                    raise RuntimeError('Não foi possível abrir ' + os.path.basename(n) +
+                                       '.\nO ficheiro está danificado ou não tem nenhum XML.')
+            for file_name in sorted(os.listdir(gl.WORKING_DIR)):
                 if file_name.find('!') >= 0:  # ! do mac
                     continue
+                if not os.path.isfile(gl.WORKING_DIR + file_name) or \
+                        not file_name.lower().endswith(('.xml', '.csv')):
+                    continue
+                info['xml_size'] += os.path.getsize(gl.WORKING_DIR + file_name)
+                info['xml_files'] += 1
                 self.ui(self.file_var.set, file_name)
                 self.ui(self.set_status, 'A ler o ficheiro…')
                 if saft.read_file(gl.WORKING_DIR + file_name):
+                    info['xml_lines'] += len(gl.SAFT_FILE_DATA or [])
                     if not self.saft_to_database(gl.WORKING_DIR + file_name):
-                        print('Error on integration from SAF-t to DBb #54', __file__)
+                        # print('Error on integration from SAF-t to DBb #54', __file__)
                         raise RuntimeError('Erro ao integrar o SAF-t na base de dados.')
                 else:
                     print('Error on reading SAF-t file #56', __file__)
@@ -244,22 +265,24 @@ class MyFrame(tk.Tk):
                     artigos.create_from_sales()
                 update_db.customers()
                 update_db.products()
-            print('Converte para Excel')
+            # print('Converte para Excel')
             self.ui(self.set_status, 'A criar o ficheiro Excel…')
             excel.database_to_excel()
             xls = gl.GLOBAL_DICT.get('excel_path', '')
-            print('TERMINOU #119', xls)
-            self.ui(self._conversion_done, xls, None)
+            # print('TERMINOU #119', xls)
+            self.ui(self._conversion_done, xls, None, info)
         except Exception as e:
             traceback.print_exc()
-            self.ui(self._conversion_done, None, str(e) or e.__class__.__name__)
+            self.ui(self._conversion_done, None, str(e) or e.__class__.__name__, info)
 
-    def _conversion_done(self, xls, error):
-        """Thread principal: pára o relógio e mostra o resultado."""
+    def _conversion_done(self, xls, error, info):
+        """Thread principal: pára o relógio e mostra a janela final (estatísticas + gravar)."""
         total = self.elapsed()
         self.t0 = None
         self.running = False
+        self.configure(cursor='')                        # cursor normal outra vez
         self.progress.stop()
+        self.progress.configure(mode='determinate', value=0 if error else 100)  # cheia = concluído
         self.clock_var.set(total)
         if self.files_list:
             self.btnRun.set_enabled(True)
@@ -270,28 +293,46 @@ class MyFrame(tk.Tk):
             messagebox.showerror('SAF-t para Excel', 'A conversão falhou:\n\n' + error)
             return
         self.status_var.set(f'Concluído em {total}.')
-        if not xls:
+        if not xls or not os.path.isfile(xls):
             return
-        xls = self.ask_where_to_save(xls)
-        self.file_var.set(xls)
-        if int(self.get_cell('Transações', 1) or 0) > 0:   # SAF-T de contabilidade
-            names = ('Contas', 'Diarios', 'Transações', 'Linhas')
-        else:
-            names = ('Clientes', 'Artigos', 'Vendas', 'Docs Trabalho')
-        stats = [(n, self.get_cell(n, 1)) for n in names] + [('Tempo', total)]
-        dlg = ui_dialogs.ExcelDoneDialog(self, xls, stats)
-        self.wait_window(dlg)
 
-    def ask_where_to_save(self, xls):
-        """Pergunta onde gravar o Excel e move-o para lá. Cancelar deixa-o na pasta excel/."""
+        # estatísticas: ficheiros (1.ª linha) e tabelas com dados (2.ª linha)
+        fs = []
+        if info.get('compressed'):
+            fs.append(('Comprimido', ui_dialogs.human_size(info['compressed'])))
+        xml_label = 'XML' if info.get('xml_files', 1) <= 1 else f"XML ({info['xml_files']} ficheiros)"
+        fs.append((xml_label, ui_dialogs.human_size(info.get('xml_size', 0))))
+        fs.append(('Linhas do XML', ui_dialogs.fmt_int(info.get('xml_lines', 0))))
+        fs.append(('Excel', ui_dialogs.human_size(os.path.getsize(xls))))
+        fs.append(('Tempo', total))
+        ts = []
+        for n in ROWS:
+            try:
+                v = int(self.get_cell(n, 1))
+            except ValueError:
+                continue
+            if v:
+                ts.append((n, ui_dialogs.fmt_int(v)))
+
         saft_dir = os.path.dirname(self.files_list[0])
-        dlg = ui_dialogs.SaveDialog(self, os.path.basename(xls),
-                                    initial_dir=self.save_dir or saft_dir,
-                                    saft_dir=saft_dir, last_dir=self.save_dir)
+        dlg = ui_dialogs.ConversionDialog(self, xls, fs, ts,
+                                          initial_dir=self.save_dir or saft_dir,
+                                          saft_dir=saft_dir, last_dir=self.save_dir)
         self.wait_window(dlg)
-        dest = dlg.result
-        if not dest:
-            return xls
+        if not dlg.result:
+            self.file_var.set(xls)
+            self.status_var.set(f'Concluído em {total}. O Excel ficou na pasta da aplicação.')
+            return
+        dest, action = dlg.result
+        dest = self.move_excel(xls, dest)
+        self.file_var.set(dest)
+        if action == 'show':
+            ui_dialogs.show_in_folder(dest)
+        elif action == 'open':
+            ui_dialogs.open_in_excel(dest)
+
+    def move_excel(self, xls, dest):
+        """Move o Excel da pasta da aplicação para o destino escolhido."""
         if not dest.lower().endswith('.xlsx'):
             dest += '.xlsx'
         try:
@@ -334,7 +375,7 @@ class MyFrame(tk.Tk):
         self.step('Docs Trabalho', work_documents.get_work_documents(a))
         """ contabilidade """
         if gl.LEDGER:
-            print('SAFT DE CONTABILIDADE')
+            # print('SAFT DE CONTABILIDADE')
             self.ui(self.set_status, 'A ler: Plano de contas…')
             self.step('Contas', accounts.get_account(a))
             self.ui(self.set_status, 'A ler: Diários e transações (o passo mais demorado)…')

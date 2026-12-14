@@ -71,7 +71,7 @@ def process_stock_mov(start, end):
                 try:  # apanha um erro no ATCUD que fica em 3 linhas
                     header_dic.update(saft.tag_to_dict(line))
                 except ValueError:
-                    print('ERRO em stock_mov.py', 'VAR: line', repr(line))
+                    # print('ERRO em stock_mov.py', 'VAR: line', repr(line))
                     exit(1)
         if line.find('<Line>') > -1:
             break

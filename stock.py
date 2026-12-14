@@ -23,15 +23,15 @@ def stock_to_database(file_name):
     flag, a = get_file_pointers()
     gl.FILE_POINTERS = a
     if get_header(a, file_name):  # não deu erro no header
-        print('Ficheiro de Inventário')
-        print('{:>14}'.format('WORKING_DIR:'), '{:>6}'.format(gl.WORKING_DIR))
+        # print('Ficheiro de Inventário')
+        # print('{:>14}'.format('WORKING_DIR:'), '{:>6}'.format(gl.WORKING_DIR))
         insert_stock_count(a)
     else:
         return False
 
     end_time = time.time()
     total_execution_time = total_execution_time + end_time - start_time
-    print('{:>14}'.format('TIME:'), format('{:>10}'.format(stdio.seconds_to_hours(total_execution_time).rjust(8))))
+    # print('{:>14}'.format('TIME:'), format('{:>10}'.format(stdio.seconds_to_hours(total_execution_time).rjust(8))))
     gl.GLOBAL_DICT['to_db_time'] = stdio.seconds_to_hours(total_execution_time)
     # log_crud.log_update(gl.GLOBAL_DICT)
     return True
@@ -136,11 +136,11 @@ def read_file(file_name):
         # não limpa por omissão
         linting = lint_file(file_name)
     else:
-        print('* Linting:', '{:<6}'.format('FALSE'))
+        # print('* Linting:', '{:<6}'.format('FALSE'))
         linting = 0
     remove_ns(file_name)
     if linting > 0:  # falhou o liting
-        print('Falhou o linting')
+        # print('Falhou o linting')
         return False
     file_size = os.path.getsize(file_name)
     try:
@@ -154,7 +154,7 @@ def read_file(file_name):
                 gl.SAFT_FILE_RAW = f.readlines()
                 gl.SAFT_FILE_DATA = []
         except UnicodeDecodeError:
-            print('Not a txt/unicode utf-8 file :')
+            # print('Not a txt/unicode utf-8 file :')
             # with open(file_name, encoding="utf-8") as f:
             stdio.write_error_to_file()
             # log_crud.write_error('READ FILE ERROR: not utf-8')

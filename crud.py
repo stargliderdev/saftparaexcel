@@ -76,12 +76,12 @@ def insert_header(head_dict):
         data += (head_dict['file_hash'],)
         data += (head_dict['file_name'],)
     except KeyError as e:
-        print('-' * 40)
-        print('SQL ERROR')
-        print('     #insert_header:', str(e))
-        gl.GLOBAL_DICT['error'] = 'ERROR @insert_header: ' + str(e)
-        pprint.pp(head_dict)
-        print('-' * 40)
+        # print('-' * 40)
+        # print('SQL ERROR')
+        # print('     #insert_header:', str(e))
+        # gl.GLOBAL_DICT['error'] = 'ERROR @insert_header: ' + str(e)
+        # pprint.pp(head_dict)
+        # print('-' * 40)
         exit (93)
         return False
 
@@ -187,7 +187,7 @@ def sql_data_to_list_of_dicts(select_query, data):
         unpacked = [{k: item[k] for k in item.keys()} for item in things]
         return unpacked
     except Exception as e:
-        print(f"Failed to execute. Query: {select_query}\n with error:\n{e}")
+        # print(f"Failed to execute. Query: {select_query}\n with error:\n{e}")
         return []
     finally:
         con.close()

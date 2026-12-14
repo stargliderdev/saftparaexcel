@@ -110,8 +110,8 @@ def create_customers():
 
 
 def get_customers(file_pointers):
-    if file_pointers['master_files'][0]== 0: # não tem clientes por isso é um ficheiro resumido.
-        print('Cria cliente generico')
+    # if file_pointers['master_files'][0]== 0: # não tem clientes por isso é um ficheiro resumido.
+    #     print('Cria cliente generico')
     flag = False
     dum_xml = ''
     customers_list = []

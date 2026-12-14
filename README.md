@@ -68,8 +68,8 @@ Sem o Git, descarregar o [ZIP](https://github.com/stargliderdev/saftparaexcel/ar
 ## Como Utilizar
 
 1. **Abrir ficheiro**: escolher o XML do SAF-T. Também aceita ficheiros comprimidos (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
-2. **Converter o Ficheiro**: a tabela mostra quantos clientes, artigos e documentos foram lidos. No fim, escolher o nome e a pasta do Excel.
-3. **Abrir no Excel** ou **Mostrar no Finder** (Explorador no Windows).
+2. **Converter o Ficheiro**: o relógio mostra o tempo decorrido e a tabela quantos clientes, artigos e documentos já foram lidos.
+3. No fim, uma só janela mostra as estatísticas (tamanho do ficheiro comprimido, do XML e do Excel, linhas do XML, tempo e totais) e pede o nome e a pasta do Excel: **Gravar**, **Gravar e mostrar no Finder** (Explorador no Windows) ou **Gravar e abrir no Excel**.
 
 A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou um Excel (em `settings.json`).
 
@@ -78,7 +78,7 @@ A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou
 | Ficheiro | Função |
 |---|---|
 | `main.py` | Janela principal (Tkinter) |
-| `ui_dialogs.py` | Janelas “Gravar o ficheiro Excel” e “Conversão concluída”, e os botões |
+| `ui_dialogs.py` | Janela “Conversão concluída” (estatísticas e gravar) e os botões |
 | `settings.py` | Guarda as últimas pastas usadas |
 | `saft.py`, `parse_file.py` | Leitura do XML e deteção do encoding |
 | `customers.py`, `suppliers.py`, `products.py`, `sales.py`, `payments.py`, `work_documents.py`, `movements.py`, `accounts.py`, `journals.py` | Leitura de cada parte do SAF-T para a base de dados |
