@@ -138,7 +138,7 @@
     .arrow svg { transform: rotate(90deg); }
   }
 
-  section { padding: 88px 0; border-top: 1px solid var(--grid); }
+  section { padding: 88px 0; border-top: 1px solid var(--grid); scroll-margin-top: 62px; }
 
   /* ---------- sheets (tabs) ---------- */
   .book { margin-top: 40px; border: 1px solid var(--grid); }
@@ -184,6 +184,8 @@
   .term .p { color: #7FD3A6; user-select: none; }
   .copy { position: absolute; top: 12px; right: 12px; font: inherit; font-family: 'Archivo', sans-serif; font-size: 13px; font-weight: 600; background: #ffffff1a; color: #fff; border: 1px solid #ffffff33; padding: 6px 12px; cursor: pointer; }
   .copy:hover { background: #ffffff2e; }
+  .win-exe { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; padding: 22px 24px; background: var(--cell); border-left: 4px solid var(--green); }
+  .win-exe p { flex: 1 1 340px; max-width: 60ch; margin: 0; }
   .install-notes { margin-top: 22px; color: var(--ink-soft); max-width: 70ch; font-size: 15px; }
   .install-notes code, .facts code { font-family: var(--mono); font-size: .88em; background: var(--panel); padding: 1px 5px; }
 
@@ -235,13 +237,13 @@
         <h1>Conversor de SAF-t para Excel</h1>
         <p class="lede">Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação numa folha em Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no próprio computador: o ficheiro não é enviado para nenhum lado.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">
+          <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/releases/latest/download/SAFT-para-Excel.exe">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
-            Descarregar (ZIP)
+            Descarregar para Windows (.exe)
           </a>
           <a class="btn btn-ghost" href="https://github.com/stargliderdev/saftparaexcel">Ver o código no GitHub</a>
         </div>
-        <small>Gratuito, para macOS e Windows. Precisa do Python 3.</small>
+        <small>Gratuito. No Windows 10/11 não é preciso instalar o Python; no macOS a aplicação é instalada a partir do código fonte.</small>
       </div>
 
       <div class="convert" aria-label="Exemplo: linhas de uma fatura no SAF-T e as mesmas linhas no Excel">
@@ -314,6 +316,14 @@
       <h2>Instalação</h2>
       <p class="lede">A aplicação é escrita em Python. É instalada a partir do código fonte uma vez, com os comandos abaixo mencionados; depois basta o último comando para a abrir.</p>
 
+      <div class="win-exe">
+        <p><strong>Windows 10/11:</strong> basta descarregar o executável e abri-lo, sem instalar o Python. Os comandos abaixo são para o macOS ou para quem prefere o código fonte.</p>
+        <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/releases/latest/download/SAFT-para-Excel.exe">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
+          Descarregar para Windows (.exe)
+        </a>
+      </div>
+
       <div class="os" role="tablist" aria-label="Sistema operativo">
         <button role="tab" aria-selected="true" data-os="mac">macOS</button>
         <button role="tab" aria-selected="false" data-os="win">Windows</button>
@@ -348,7 +358,7 @@
 <span class="c"># Abrir a aplicação</span>
 <span class="p">&gt; </span>python main.py</pre>
       </div>
-      <p class="install-notes">Sem o Git, utilizar o botão <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprimir a pasta e executar os comandos a partir de <code>cd</code>. No macOS, utilizar o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
+      <p class="install-notes">Sem o Git, utilizar a ligação <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprimir a pasta e executar os comandos a partir de <code>cd</code>. No macOS, utilizar o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
     </div>
   </section>
 
@@ -365,7 +375,11 @@
         <dt>Privacidade</dt>
         <dd>A conversão é feita no próprio computador. O ficheiro SAF-T e o Excel não são enviados para nenhum servidor.</dd>
         <dt>Requisitos</dt>
-        <dd>Python 3 com Tkinter e os pacotes <code>openpyxl</code> e <code>py7zr</code>.</dd>
+        <dd>Com o executável para Windows 10/11, nenhum. A partir do código fonte: Python 3 com Tkinter e os pacotes <code>openpyxl</code> e <code>py7zr</code>.</dd>
+        <dt>Aviso do Windows</dt>
+        <dd>O executável não tem assinatura digital, por isso o Windows pode mostrar “O Windows protegeu o computador”. Para o abrir, clicar em <strong>Mais informações</strong> e depois em <strong>Executar mesmo assim</strong>.</dd>
+        <dt>Dados de trabalho</dt>
+        <dd>No Windows, o executável guarda os ficheiros temporários e as preferências em <code>%LOCALAPPDATA%\SAF-t para Excel</code>.</dd>
       </dl>
     </div>
   </section>
