@@ -64,9 +64,9 @@ class MyFrame(tk.Tk):
         # botões lado a lado: Abre | Converte | Sair (pequeno, quadrado)
         bar = ttk.Frame(main)
         bar.pack(fill=tk.X, padx=5, pady=(10, 5))
-        self.btnLoad = ui_dialogs.BigButton(bar, 'Abre ficheiro', self.on_press, icon='folder')
+        self.btnLoad = ui_dialogs.BigButton(bar, 'Abrir ficheiro', self.on_press, icon='folder')
         self.btnLoad.pack(side=tk.LEFT)
-        self.btnRun = ui_dialogs.BigButton(bar, 'Converte o Ficheiro', self.run_like_hell,
+        self.btnRun = ui_dialogs.BigButton(bar, 'Converter o Ficheiro', self.run_like_hell,
                                            icon='convert', primary=True, width=225)
         self.btnRun.pack(side=tk.LEFT, padx=8)
         self.btnRun.set_enabled(False)  # só fica ativo depois de escolher um ficheiro
@@ -111,10 +111,10 @@ class MyFrame(tk.Tk):
         self.files_list = list(paths)
         if len(paths) == 1:
             self.file_var.set(paths[0])
-            self.btnRun.set_text('Converte o Ficheiro')
+            self.btnRun.set_text('Converter o Ficheiro')
         else:
             self.file_var.set(f'{len(paths)} ficheiros:  ' + ', '.join(os.path.basename(p) for p in paths))
-            self.btnRun.set_text('Converte os Ficheiros')
+            self.btnRun.set_text('Converter os Ficheiros')
         self.btnRun.set_enabled(True)
         self.last_xml_dir = os.path.dirname(paths[0])
         settings.save(last_xml_dir=self.last_xml_dir, last_xml=None)
@@ -126,7 +126,7 @@ class MyFrame(tk.Tk):
 
     def run_like_hell(self):
         if not self.files_list:
-            messagebox.showwarning('SAF-t para Excel', 'Escolha primeiro um ficheiro (Abre ficheiro).')
+            messagebox.showwarning('SAF-t para Excel', 'Escolher primeiro um ficheiro (Abrir ficheiro).')
             return
         self.btnRun.set_enabled(False)
         self.btnLoad.set_enabled(False)

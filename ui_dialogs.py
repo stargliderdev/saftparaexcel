@@ -203,7 +203,7 @@ class SaveDialog(tk.Toplevel):
 
         tk.Label(body, text='Gravar o ficheiro Excel', font=f_title, bg=BG,
                  fg='#111827').grid(row=0, column=1, columnspan=2, sticky='w')
-        tk.Label(body, text='Escolha o nome e a pasta de destino.', font=f_small,
+        tk.Label(body, text='Escolher o nome e a pasta de destino.', font=f_small,
                  bg=BG, fg=GREY_TXT).grid(row=1, column=1, columnspan=2, sticky='w', pady=(2, 0))
 
         # nome do ficheiro
@@ -287,7 +287,7 @@ class SaveDialog(tk.Toplevel):
 
     def choose_dir(self):
         from tkinter import filedialog
-        d = filedialog.askdirectory(parent=self, title='Escolha a pasta de destino',
+        d = filedialog.askdirectory(parent=self, title='Escolher a pasta de destino',
                                     initialdir=self.dir, mustexist=True)
         if d:
             self.set_dir(d)
@@ -302,7 +302,7 @@ class SaveDialog(tk.Toplevel):
     def check(self):
         name, path = self.full_path()
         if not name:
-            msg = 'Escreva um nome para o ficheiro.'
+            msg = 'Escrever um nome para o ficheiro.'
         elif any(c in name for c in '/\\:*?"<>|'):
             msg = 'O nome não pode ter nenhum destes caracteres:  / \\ : * ? " < > |'
         elif os.path.exists(path):

@@ -1,12 +1,12 @@
-# SAF-T para Excel
+# Conversor de SAF-t para Excel
 
-Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel, com vendas, clientes, artigos e documentos de trabalho, linha a linha. A conversão é feita no seu computador: o ficheiro não é enviado para nenhum servidor.
+Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel, com vendas, clientes, artigos e documentos de trabalho, linha a linha. A conversão é feita no próprio computador: o ficheiro não é enviado para nenhum servidor.
 
 Página do projeto: <https://stargliderdev.github.io/saftparaexcel/>
 
 ![Janela principal do SAF-T para Excel](docs/img/janela-principal.png)
 
-## O que fica no Excel
+## O que é convertido para Excel
 
 | Folha | Conteúdo |
 |---|---|
@@ -20,15 +20,15 @@ Página do projeto: <https://stargliderdev.github.io/saftparaexcel/>
 | Fornecedores | Resumo por fornecedor, quando o SAF-T os inclui |
 | Contas, Transações, Diários | Plano de contas e lançamentos, no SAF-T de contabilidade |
 
-As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha com o estado `A`.
+As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha, com o estado `A`, para poderem ser filtrados.
 
-## Instalar
+## Instalação
 
 É preciso o Python 3 com Tkinter.
 
 ### macOS
 
-Use o Python do Homebrew. O Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.
+Utilizar o Python do Homebrew. O Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.
 
 ```bash
 brew install python python-tk git
@@ -42,7 +42,7 @@ python main.py
 
 ### Windows
 
-Instale o Python 3 de [python.org](https://www.python.org/downloads/) (inclui o Tkinter) e marque “Add python.exe to PATH”. Depois, no PowerShell:
+Instalar o Python 3 de [python.org](https://www.python.org/downloads/) (inclui o Tkinter) e marcar “Add python.exe to PATH”. Depois, no PowerShell:
 
 ```powershell
 git clone https://github.com/stargliderdev/saftparaexcel.git
@@ -53,12 +53,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Sem o Git, descarregue o [ZIP](https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip), descomprima-o e corra os comandos a partir de `cd`.
+Sem o Git, descarregar o [ZIP](https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip), descomprimir a pasta e executar os comandos a partir de `cd`.
 
-## Usar
+## Como Utilizar
 
-1. **Abre ficheiro**: escolha o XML do SAF-T. Também aceita ficheiros comprimidos (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
-2. **Converte o Ficheiro**: a tabela mostra quantos clientes, artigos e documentos foram lidos. No fim escolha o nome e a pasta do Excel.
+1. **Abrir ficheiro**: escolher o XML do SAF-T. Também aceita ficheiros comprimidos (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
+2. **Converter o Ficheiro**: a tabela mostra quantos clientes, artigos e documentos foram lidos. No fim, escolher o nome e a pasta do Excel.
 3. **Abrir no Excel** ou **Mostrar no Finder** (Explorador no Windows).
 
 A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou um Excel (em `settings.json`).
@@ -81,6 +81,6 @@ As pastas `tmp/`, `db/` e `excel/` são criadas pela aplicação e não vão par
 
 ## Página do projeto (GitHub Pages)
 
-A página está em `docs/`. Para a publicar: no GitHub, **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**, o ramo `main` e a pasta `/docs`.
+A página está em `docs/`. Para a publicar: no GitHub, em **Settings → Pages → Build and deployment**, escolher **Deploy from a branch**, o ramo `main` e a pasta `/docs`.
 
 As fontes da página (Archivo e JetBrains Mono) estão em `docs/fonts/` e usam a SIL Open Font License.

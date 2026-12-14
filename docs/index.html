@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAF-T para Excel — converte o ficheiro SAF-T (PT) num livro Excel</title>
+<title>Conversor de SAF-t para Excel</title>
 <meta name="description" content="Aplicação gratuita para macOS e Windows que converte o ficheiro SAF-T (PT) num livro Excel com vendas, clientes, artigos e documentos de trabalho.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E7145'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16M16 9v14' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -220,9 +220,9 @@
       SAF-T para Excel
     </a>
     <nav aria-label="Secções">
-      <a href="#folhas">O que tem o Excel</a>
-      <a href="#como">Como se usa</a>
-      <a href="#instalar">Instalar</a>
+      <a href="#folhas">O que é convertido</a>
+      <a href="#como">Como Utilizar</a>
+      <a href="#instalar">Instalação</a>
       <a class="gh" href="https://github.com/stargliderdev/saftparaexcel">GitHub</a>
     </nav>
   </div>
@@ -232,8 +232,8 @@
   <div class="hero">
     <div class="wrap">
       <div>
-        <h1>O seu SAF-T, aberto em Excel.</h1>
-        <p class="lede">Escolha o ficheiro SAF-T (PT) exportado pelo seu programa de faturação e receba um livro Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no seu computador: o ficheiro não é enviado para lado nenhum.</p>
+        <h1>Conversor de SAF-t para Excel</h1>
+        <p class="lede">Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no próprio computador: o ficheiro não é enviado para lado nenhum.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
@@ -269,8 +269,8 @@
 
   <section id="folhas">
     <div class="wrap">
-      <h2>O que fica no Excel</h2>
-      <p class="lede">Uma folha por parte do SAF-T. Os documentos aparecem uma linha por artigo, com o IVA já calculado, prontos para filtrar, somar ou fazer tabelas dinâmicas. Escolha uma folha para ver as colunas.</p>
+      <h2>O que é convertido para Excel</h2>
+      <p class="lede">Uma folha por parte do SAF-T. Os documentos aparecem uma linha por artigo, com o IVA já calculado, prontos para filtrar, somar ou fazer tabelas dinâmicas. Escolher uma folha para ver as colunas.</p>
 
       <div class="book">
         <div class="book-body" id="book-body" role="tabpanel" aria-live="polite"></div>
@@ -281,27 +281,27 @@
 
   <section id="como">
     <div class="wrap">
-      <h2>Como se usa</h2>
+      <h2>Como Utilizar</h2>
       <p class="lede">Três cliques, do ficheiro SAF-T ao Excel aberto.</p>
       <ol class="steps">
         <li>
           <div>
-            <h3>Abra o ficheiro SAF-T</h3>
-            <p>Clique em “Abre ficheiro” e escolha o XML. Também aceita o ficheiro comprimido (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.</p>
+            <h3>Abrir o ficheiro SAF-T</h3>
+            <p>Clicar em “Abrir ficheiro” e escolher o XML. Também aceita o ficheiro comprimido (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.</p>
           </div>
-          <figure class="shot"><img src="img/janela-principal.png" width="480" height="353" alt="Janela principal com a tabela de contagens e os botões Abre ficheiro, Converte o Ficheiro e Sair"></figure>
+          <figure class="shot"><img src="img/janela-principal.png" width="480" height="353" alt="Janela principal com a tabela de contagens e os botões Abrir ficheiro, Converter o Ficheiro e Sair"></figure>
         </li>
         <li>
           <div>
-            <h3>Converta e escolha onde gravar</h3>
-            <p>Clique em “Converte o Ficheiro”. A tabela mostra quantos clientes, artigos e documentos foram lidos. No fim escolha o nome e a pasta do Excel; a aplicação lembra-se da última pasta usada.</p>
+            <h3>Converter e escolher onde gravar</h3>
+            <p>Clicar em “Converter o Ficheiro”. A tabela mostra quantos clientes, artigos e documentos foram lidos. No fim, escolher o nome e a pasta do Excel; a aplicação lembra-se da última pasta usada.</p>
           </div>
           <figure class="shot"><img src="img/gravar.png" width="589" height="389" alt="Janela Gravar o ficheiro Excel com o nome do ficheiro, a pasta de destino e atalhos para pastas"></figure>
         </li>
         <li>
           <div>
-            <h3>Abra no Excel</h3>
-            <p>Abra o ficheiro diretamente no Excel ou mostre-o no Finder (Explorador no Windows).</p>
+            <h3>Abrir no Excel</h3>
+            <p>Abrir o ficheiro diretamente no Excel ou mostrá-lo no Finder (Explorador no Windows).</p>
           </div>
           <figure class="shot"><img src="img/concluido.png" width="484" height="265" alt="Janela Conversão concluída com o resumo e os botões Fechar, Mostrar no Finder e Abrir no Excel"></figure>
         </li>
@@ -311,8 +311,8 @@
 
   <section id="instalar">
     <div class="wrap">
-      <h2>Instalar</h2>
-      <p class="lede">A aplicação é escrita em Python. Instale-a uma vez com os comandos abaixo; depois basta o último comando para a abrir.</p>
+      <h2>Instalação</h2>
+      <p class="lede">A aplicação é escrita em Python. É instalada a partir do código fonte uma vez, com os comandos abaixo mencionados; depois basta o último comando para a abrir.</p>
 
       <div class="os" role="tablist" aria-label="Sistema operativo">
         <button role="tab" aria-selected="true" data-os="mac">macOS</button>
@@ -335,8 +335,8 @@
       </div>
       <div class="term" id="term-win" hidden>
         <button class="copy" data-copy="win">Copiar</button>
-<pre><span class="c"># Instale o Python 3 de python.org (inclui o Tkinter)
-# e marque "Add python.exe to PATH" durante a instalação.</span>
+<pre><span class="c"># Instalar o Python 3 de python.org (inclui o Tkinter)
+# e marcar "Add python.exe to PATH" durante a instalação.</span>
 
 <span class="c"># Descarregar e preparar (PowerShell)</span>
 <span class="p">&gt; </span>git clone https://github.com/stargliderdev/saftparaexcel.git
@@ -348,22 +348,22 @@
 <span class="c"># Abrir a aplicação</span>
 <span class="p">&gt; </span>python main.py</pre>
       </div>
-      <p class="install-notes">Sem o Git, use o botão <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprima a pasta e corra os comandos a partir de <code>cd</code>. No macOS use o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
+      <p class="install-notes">Sem o Git, utilizar o botão <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprimir a pasta e executar os comandos a partir de <code>cd</code>. No macOS, utilizar o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
     </div>
   </section>
 
   <section id="notas">
     <div class="wrap">
-      <h2>Bom saber</h2>
+      <h2>Perguntas Frequentes</h2>
       <dl class="facts">
         <dt>Ficheiros aceites</dt>
         <dd>SAF-T (PT) versão 1.04_01, de faturação ou de contabilidade (nesse caso preenche também as folhas Contas, Diários e Transações). XML simples ou comprimido.</dd>
         <dt>Acentos e encoding</dt>
         <dd>Muitos programas escrevem <code>windows-1252</code> no cabeçalho do XML mas gravam o ficheiro em UTF-8. A aplicação deteta o encoding real, por isso os nomes com acentos aparecem corretos.</dd>
         <dt>Notas de crédito e anulados</dt>
-        <dd>As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha, com o estado “A”, para poder filtrá-los.</dd>
+        <dd>As notas de crédito aparecem com quantidades e valores negativos. Os documentos anulados ficam na folha, com o estado “A”, para poderem ser filtrados.</dd>
         <dt>Privacidade</dt>
-        <dd>A conversão é feita no seu computador. O ficheiro SAF-T e o Excel não são enviados para nenhum servidor.</dd>
+        <dd>A conversão é feita no próprio computador. O ficheiro SAF-T e o Excel não são enviados para nenhum servidor.</dd>
         <dt>Requisitos</dt>
         <dd>Python 3 com Tkinter e os pacotes <code>openpyxl</code> e <code>py7zr</code>.</dd>
       </dl>
@@ -442,7 +442,7 @@
     const lines = document.querySelector('#term-' + btn.dataset.copy + ' pre').innerText.split('\n');
     const cmds = lines.filter(l => /^(\$|>) /.test(l)).map(l => l.slice(2)).join('\n');
     try { await navigator.clipboard.writeText(cmds); btn.textContent = 'Copiado'; }
-    catch (e) { btn.textContent = 'Selecione e copie'; }
+    catch (e) { btn.textContent = 'Selecionar e copiar'; }
     setTimeout(() => btn.textContent = 'Copiar', 1800);
   }));
 
