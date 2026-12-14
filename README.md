@@ -1,6 +1,6 @@
 # Conversor de SAF-t para Excel
 
-Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel, com vendas, clientes, artigos e documentos de trabalho, linha a linha. A conversão é feita no próprio computador: o ficheiro não é enviado para nenhum servidor.
+Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação numa folha em Excel, com vendas, clientes, artigos e documentos de trabalho, linha a linha. A conversão é feita no próprio computador: o ficheiro não é enviado para nenhum servidor.
 
 Página do projeto: <https://stargliderdev.github.io/saftparaexcel/>
 
@@ -73,7 +73,7 @@ A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou
 | `saft.py`, `parse_file.py` | Leitura do XML e deteção do encoding |
 | `customers.py`, `suppliers.py`, `products.py`, `sales.py`, `payments.py`, `work_documents.py`, `movements.py`, `accounts.py`, `journals.py` | Leitura de cada parte do SAF-T para a base de dados |
 | `sql_lite_init.py`, `sqlite_crud.py`, `crud.py`, `lib_sqlite.py`, `scripts.py` | Base de dados SQLite temporária (`db/`) |
-| `excel.py`, `intro_sheet.py`, `stock.py` | Criação do livro Excel |
+| `excel.py`, `intro_sheet.py`, `stock.py` | Criação do ficheiro Excel |
 | `stdio.py` | Caminhos, descompressão e nome do ficheiro Excel |
 | `docs/` | Página do projeto (GitHub Pages) |
 

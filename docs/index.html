@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversor de SAF-t para Excel</title>
-<meta name="description" content="Aplicação gratuita para macOS e Windows que converte o ficheiro SAF-T (PT) num livro Excel com vendas, clientes, artigos e documentos de trabalho.">
+<meta name="description" content="Aplicação gratuita para macOS e Windows que converte o ficheiro SAF-T (PT) numa folha em Excel com vendas, clientes, artigos e documentos de trabalho.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E7145'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16M16 9v14' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -233,7 +233,7 @@
     <div class="wrap">
       <div>
         <h1>Conversor de SAF-t para Excel</h1>
-        <p class="lede">Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação num livro Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no próprio computador: o ficheiro não é enviado para lado nenhum.</p>
+        <p class="lede">Converte o ficheiro SAF-T (PT) exportado pelo programa de faturação numa folha em Excel com vendas, clientes, artigos e documentos de trabalho, linha a linha. Tudo corre no próprio computador: o ficheiro não é enviado para nenhum lado.</p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
@@ -270,11 +270,11 @@
   <section id="folhas">
     <div class="wrap">
       <h2>O que é convertido para Excel</h2>
-      <p class="lede">Uma folha por parte do SAF-T. Os documentos aparecem uma linha por artigo, com o IVA já calculado, prontos para filtrar, somar ou fazer tabelas dinâmicas. Escolher uma folha para ver as colunas.</p>
+      <p class="lede">Todas as tabelas do(s) ficheiro(s) SAF-t numa única folha de cálculo. Cada movimento é mostrado numa linha com o artigo, preço unitário, quantidade, total, taxa de IVA, etc., formatados de modo a poderem facilmente ser filtrados, somados ou usados para criar as famosas tabelas dinâmicas.</p>
 
       <div class="book">
         <div class="book-body" id="book-body" role="tabpanel" aria-live="polite"></div>
-        <div class="book-tabs" role="tablist" aria-label="Folhas do livro Excel" id="book-tabs"></div>
+        <div class="book-tabs" role="tablist" aria-label="Folhas do ficheiro Excel" id="book-tabs"></div>
       </div>
     </div>
   </section>
