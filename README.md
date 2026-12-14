@@ -63,13 +63,13 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Sem o Git, descarregar o [ZIP](https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip), descomprimir a pasta e executar os comandos a partir de `cd`.
+Sem o Git, descarregar o [ZIP](https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip), descompactar a pasta e executar os comandos a partir de `cd`.
 
 ## Como Utilizar
 
-1. **Abrir ficheiro**: escolher o XML do SAF-T. Também aceita ficheiros comprimidos (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
+1. **Abrir ficheiro**: escolher o XML do SAF-T. Também aceita ficheiros compactados (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.
 2. **Converter o Ficheiro**: o relógio mostra o tempo decorrido e a tabela quantos clientes, artigos e documentos já foram lidos.
-3. No fim, uma só janela mostra as estatísticas (tamanho do ficheiro comprimido, do XML e do Excel, linhas do XML, tempo e totais) e pede o nome e a pasta do Excel: **Gravar**, **Gravar e mostrar no Finder** (Explorador no Windows) ou **Gravar e abrir no Excel**.
+3. No fim, uma só janela mostra as estatísticas (tamanho do ficheiro compactado, do XML e do Excel, linhas do XML, tempo e totais) e pede o nome e a pasta do Excel: **Gravar**, **Gravar e mostrar no Finder** (Explorador no Windows) ou **Gravar e abrir no Excel**.
 
 A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou um Excel (em `settings.json`).
 

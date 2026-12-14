@@ -289,7 +289,7 @@
         <li>
           <div>
             <h3>Abrir o ficheiro SAF-T</h3>
-            <p>Clicar em “Abrir ficheiro” e escolher o XML. Também aceita o ficheiro comprimido (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.</p>
+            <p>Clicar em “Abrir ficheiro” e escolher o XML. Também aceita o ficheiro compactado (.zip, .7z, .gz, .bz2, .tgz) e vários ficheiros de uma vez.</p>
           </div>
           <figure class="shot"><img src="img/janela-principal.png" width="480" height="353" alt="Janela principal com o ficheiro escolhido, a tabela de contagens a zero e o botão Converter o Ficheiro ativo"></figure>
         </li>
@@ -303,7 +303,7 @@
         <li>
           <div>
             <h3>Gravar e abrir no Excel</h3>
-            <p>No fim, uma só janela mostra as estatísticas da conversão (tamanho do ficheiro comprimido, do XML e do Excel, linhas do XML lidas, tempo e totais) e pede o nome e a pasta do Excel. Gravar, mostrar no Finder (Explorador no Windows) ou abrir logo no Excel. A aplicação lembra-se da última pasta usada.</p>
+            <p>No fim, uma só janela mostra as estatísticas da conversão (tamanho do ficheiro compactado, do XML e do Excel, linhas do XML lidas, tempo e totais) e pede o nome e a pasta do Excel. Gravar, mostrar no Finder (Explorador no Windows) ou abrir logo no Excel. A aplicação lembra-se da última pasta usada.</p>
           </div>
           <figure class="shot"><img src="img/concluido.png" width="660" height="528" alt="Janela Conversão concluída com as estatísticas, o nome e a pasta do ficheiro e os botões Gravar, Gravar e mostrar no Finder e Gravar e abrir no Excel"></figure>
         </li>
@@ -358,7 +358,7 @@
 <span class="c"># Abrir a aplicação</span>
 <span class="p">&gt; </span>python main.py</pre>
       </div>
-      <p class="install-notes">Sem o Git, utilizar a ligação <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descomprimir a pasta e executar os comandos a partir de <code>cd</code>. No macOS, utilizar o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
+      <p class="install-notes">Sem o Git, utilizar a ligação <a href="https://github.com/stargliderdev/saftparaexcel/archive/refs/heads/main.zip">Descarregar (ZIP)</a>, descompactar a pasta e executar os comandos a partir de <code>cd</code>. No macOS, utilizar o Python do Homebrew: o Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.</p>
     </div>
   </section>
 
@@ -367,7 +367,7 @@
       <h2>Perguntas Frequentes</h2>
       <dl class="facts">
         <dt>Ficheiros aceites</dt>
-        <dd>SAF-T (PT) versão 1.04_01, de faturação ou de contabilidade (nesse caso preenche também as folhas Contas, Diários e Transações). XML simples ou comprimido.</dd>
+        <dd>SAF-T (PT) versão 1.04_01, de faturação ou de contabilidade (nesse caso preenche também as folhas Contas, Diários e Transações). XML simples ou compactado.</dd>
         <dt>Acentos e encoding</dt>
         <dd>Muitos programas escrevem <code>windows-1252</code> no cabeçalho do XML mas gravam o ficheiro em UTF-8. A aplicação deteta o encoding real, por isso os nomes com acentos aparecem corretos.</dd>
         <dt>Notas de crédito e anulados</dt>

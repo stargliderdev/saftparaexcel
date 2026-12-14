@@ -79,27 +79,38 @@ class MyFrame(tk.Tk):
         self.grid.column('nome', width=120, stretch=False, anchor=tk.W)
         self.grid.column('total', width=100, stretch=False, anchor=tk.E)
         self.rows = {}
+        self.counts = {}
         for n in ROWS:
             self.rows[n] = self.grid.insert('', tk.END, values=(n, '0'))
         self.grid.pack(in_=mid, side=tk.LEFT, anchor=tk.N)
 
-        # relógio: tempo decorrido da conversão
-        clock = ttk.Frame(mid, padding=(16, 4, 0, 0))
-        clock.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        # painel à direita: relógio, barra de progresso e passo em curso
         big = tkfont.nametofont('TkFixedFont').copy()
         big.configure(size=30, weight='bold')
         small = tkfont.nametofont('TkDefaultFont').copy()
         small.configure(size=max(tkfont.nametofont('TkDefaultFont').cget('size') - 1, 9))
         self._clock_fonts = (big, small)
-        ttk.Label(clock, text='Tempo decorrido', font=small, foreground='#6B7280').pack(anchor=tk.W)
+        bg = ttk.Style(self).lookup('TFrame', 'background') or self.cget('background')
+        self.panel = tk.Canvas(mid, highlightthickness=0, bd=0, bg=bg, width=230, height=10)
+        self.panel.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        x = 16
+        y = 4
+        self.panel.create_text(x, y, anchor='nw', text='Tempo decorrido', font=small, fill='#6B7280')
+        y += small.metrics('linespace') + 2
         self.clock_var = tk.StringVar(value='00:00')
-        self.clock_label = ttk.Label(clock, textvariable=self.clock_var, font=big, foreground='#9CA3AF')
-        self.clock_label.pack(anchor=tk.W, pady=(2, 8))
-        self.progress = ttk.Progressbar(clock, mode='determinate', maximum=100, value=0, length=200)
-        self.progress.pack(anchor=tk.W, fill=tk.X)
+        self._clock_item = self.panel.create_text(x, y, anchor='nw', text='00:00', font=big, fill='#9CA3AF')
+        self.clock_var.trace_add('write', lambda *a: self.panel.itemconfigure(
+            self._clock_item, text=self.clock_var.get()))
+        y += big.metrics('linespace') + 6
+        self.progress = ttk.Progressbar(self.panel, mode='determinate', maximum=100, value=0, length=200)
+        self._progress_item = self.panel.create_window(x, y, anchor='nw', window=self.progress, width=200)
+        y += self.progress.winfo_reqheight() + 8
         self.status_var = tk.StringVar(value='')
-        ttk.Label(clock, textvariable=self.status_var, font=small, foreground='#6B7280',
-                  wraplength=200, justify=tk.LEFT).pack(anchor=tk.W, pady=(8, 0))
+        self._status_item = self.panel.create_text(x, y, anchor='nw', text='', font=small,
+                                                   fill='#4B5563', width=200)
+        self.status_var.trace_add('write', lambda *a: self.panel.itemconfigure(
+            self._status_item, text=self.status_var.get()))
+        self.panel.bind('<Configure>', self._layout_panel)
 
         # botões lado a lado: Abre | Converte | Sair (pequeno, quadrado)
         bar = ttk.Frame(main)
@@ -113,6 +124,8 @@ class MyFrame(tk.Tk):
         ui_dialogs.SquareButton(bar, 'Sair', self.on_close).pack(side=tk.RIGHT)
 
         self.protocol('WM_DELETE_WINDOW', self.on_close)
+        self.update_idletasks()
+        self.panel.configure(height=self.grid.winfo_reqheight())
         # janela estreita, ajustada ao conteúdo e centrada
         self.update_idletasks()
         w = max(480, self.winfo_reqwidth())
@@ -125,13 +138,33 @@ class MyFrame(tk.Tk):
 
     # ---- tabela -------------------------------------------------------
     def set_cell(self, name, col, value):
+        """col 1 = total: guarda o número e mostra-o formatado (3 503)"""
         item = self.rows[name]
         vals = list(self.grid.item(item, 'values'))
-        vals[col] = str(value)
+        if col == 1:
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                value = 0
+            self.counts[name] = value
+            vals[col] = ui_dialogs.fmt_int(value)
+        else:
+            vals[col] = str(value)
         self.grid.item(item, values=vals)
 
     def get_cell(self, name, col):
+        if col == 1:
+            return self.counts.get(name, 0)
         return self.grid.item(self.rows[name], 'values')[col]
+
+    def set_clock_color(self, color):
+        self.panel.itemconfigure(self._clock_item, fill=color)
+
+    def _layout_panel(self, event):
+        """a barra e o texto acompanham a largura do painel"""
+        w = max(120, min(event.width - 16 - 10, 300))
+        self.panel.itemconfigure(self._progress_item, width=w)
+        self.panel.itemconfigure(self._status_item, width=w)
 
     def add(self, name, value):
         """soma ao total da linha (vários ficheiros no mesmo Run)"""
@@ -179,7 +212,7 @@ class MyFrame(tk.Tk):
         paths = filedialog.askopenfilenames(
             parent=self, title='Abrir ficheiro SAF-T', initialdir=initial_dir,
             filetypes=[('SAF-t XML', '*.xml *.XML'),
-                       ('Comprimidos', '*.zip *.7z *.bz2 *.tgz *.gz'),
+                       ('Compactados', '*.zip *.7z *.bz2 *.tgz *.gz'),
                        ('Todos', '*.*')])
         if not paths:
             return
@@ -196,7 +229,7 @@ class MyFrame(tk.Tk):
         for n in ROWS:  # novo ficheiro: contadores e relógio a zero
             self.set_cell(n, 1, 0)
         self.clock_var.set('00:00')
-        self.clock_label.configure(foreground='#9CA3AF')
+        self.set_clock_color('#9CA3AF')
         self.progress.configure(mode='determinate', value=0)
         self.status_var.set('')
 
@@ -220,7 +253,7 @@ class MyFrame(tk.Tk):
             self.set_cell(n, 1, 0)
         self.t0 = time.monotonic()
         self.clock_var.set('00:00')
-        self.clock_label.configure(foreground='#1E7145')
+        self.set_clock_color('#1E7145')
         self.status_var.set('A preparar…')
         if self.busy_cursor:
             self.configure(cursor=self.busy_cursor)   # abelha enquanto converte
@@ -240,7 +273,7 @@ class MyFrame(tk.Tk):
                 if n.lower().endswith(('.xml', '.csv')):
                     self.ui(self.set_status, 'A copiar o ficheiro…')
                 else:
-                    self.ui(self.set_status, 'A descomprimir…')
+                    self.ui(self.set_status, 'A descompactar…')
                 if not stdio.decompress_file(n):
                     raise RuntimeError('Não foi possível abrir ' + os.path.basename(n) +
                                        '.\nO ficheiro está danificado ou não tem nenhum XML.')
@@ -288,7 +321,7 @@ class MyFrame(tk.Tk):
             self.btnRun.set_enabled(True)
         self.btnLoad.set_enabled(True)
         if error:
-            self.clock_label.configure(foreground='#B91C1C')
+            self.set_clock_color('#B91C1C')
             self.status_var.set('A conversão falhou.')
             messagebox.showerror('SAF-t para Excel', 'A conversão falhou:\n\n' + error)
             return
@@ -299,7 +332,7 @@ class MyFrame(tk.Tk):
         # estatísticas: ficheiros (1.ª linha) e tabelas com dados (2.ª linha)
         fs = []
         if info.get('compressed'):
-            fs.append(('Comprimido', ui_dialogs.human_size(info['compressed'])))
+            fs.append(('Compactado', ui_dialogs.human_size(info['compressed'])))
         xml_label = 'XML' if info.get('xml_files', 1) <= 1 else f"XML ({info['xml_files']} ficheiros)"
         fs.append((xml_label, ui_dialogs.human_size(info.get('xml_size', 0))))
         fs.append(('Linhas do XML', ui_dialogs.fmt_int(info.get('xml_lines', 0))))

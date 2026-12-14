@@ -11,7 +11,7 @@ IS_WIN = sys.platform.startswith('win')
 # cores
 # cursores normais (a abelha só aparece durante a conversão, ver load_bee_cursor)
 CURSOR = ''               # '' = cursor normal do sistema
-POINTER = 'hand2'         # cursor sobre botões
+POINTER = ''              # cursor sobre botões: a seta normal
 
 GREEN = '#1E7145'        # verde Excel
 GREEN_DARK = '#155A36'
@@ -106,9 +106,10 @@ def _short_path(path, maxlen=58):
 
 
 def fmt_int(v):
-    """3503 -> '3 503'"""
+    """3503 -> '3 503' (norma portuguesa: espaço a separar os milhares;
+    espaço inseparável para o número nunca ser partido em duas linhas)"""
     try:
-        return f'{int(v):,}'.replace(',', ' ')
+        return f'{int(v):,}'.replace(',', '\u00a0')
     except (TypeError, ValueError):
         return str(v)
 
