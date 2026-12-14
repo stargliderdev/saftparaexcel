@@ -13,7 +13,7 @@ import parameters as gl
 
 def read_file(filename):
     # opening the file in read mode
-    with open(filename) as datasource:
+    with open(filename, encoding='utf-8', errors='replace') as datasource:
         data = datasource.readlines()
     return data
 

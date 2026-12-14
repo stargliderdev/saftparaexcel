@@ -1,5 +1,6 @@
 import os
 import shutil
+import sys
 import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -28,10 +29,21 @@ ROWS = ['Clientes', 'Fornecedores', 'Artigos', 'Vendas', 'Pagamentos',
         'Docs Trabalho', 'Contas', 'Diarios', 'Transações', 'Linhas']
 
 
+def resource_path(relative):
+    """Caminho para ficheiros incluídos (assets/), também dentro do .exe do PyInstaller."""
+    base = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, relative)
+
+
 class MyFrame(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title('SAF-t para Excel')
+        try:  # ícone da janela (e da Dock / barra de tarefas)
+            self._icon = tk.PhotoImage(file=resource_path(os.path.join('assets', 'icon.png')))
+            self.iconphoto(True, self._icon)
+        except tk.TclError:
+            pass
         self.files_list = []
         self.cnt = 0
         prefs = settings.load()

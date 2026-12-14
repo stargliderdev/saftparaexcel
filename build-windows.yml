@@ -1,0 +1,54 @@
+# Cria o executável para Windows 10/11 (SAFT-para-Excel.exe)
+#
+# - Em cada tag "v*" (ex.: v1.0.0): cria o .exe e publica-o numa Release do GitHub.
+# - Manualmente (Actions > Executável Windows > Run workflow): cria o .exe
+#   e deixa-o para descarregar em "Artifacts", sem criar Release.
+
+name: Executável Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # necessário para publicar a Release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'   # o Python de python.org já inclui o Tkinter
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Verificar que os módulos carregam
+        run: python -c "import tkinter, openpyxl, py7zr, stdio, saft, excel, ui_dialogs, settings; print('ok', tkinter.TkVersion)"
+
+      - name: Criar o executável
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name SAFT-para-Excel
+          --icon assets/icon.ico
+          --add-data "assets;assets"
+          main.py
+
+      - name: Guardar o executável (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAFT-para-Excel-windows
+          path: dist/SAFT-para-Excel.exe
+
+      - name: Publicar na Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SAFT-para-Excel.exe
+          generate_release_notes: true

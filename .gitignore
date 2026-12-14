@@ -22,3 +22,8 @@ settings.json
 *.gz
 *.bz2
 *.tgz
+
+# PyInstaller
+build/
+dist/
+*.spec

@@ -24,9 +24,19 @@ As notas de crédito aparecem com quantidades e valores negativos. Os documentos
 
 ## Instalação
 
+### Windows 10/11: executável
+
+Descarregar o [**SAFT-para-Excel.exe**](https://github.com/stargliderdev/saftparaexcel/releases/latest/download/SAFT-para-Excel.exe) da última versão e abri-lo. Não é preciso instalar o Python.
+
+O executável não tem assinatura digital, por isso o Windows pode mostrar “O Windows protegeu o computador”. Para o abrir, clicar em **Mais informações** e depois em **Executar mesmo assim**.
+
+Os ficheiros de trabalho ficam em `%LOCALAPPDATA%\SAF-t para Excel`.
+
+### A partir do código fonte
+
 É preciso o Python 3 com Tkinter.
 
-### macOS
+#### macOS
 
 Utilizar o Python do Homebrew. O Python que vem com o sistema traz uma versão antiga do Tk que não abre a janela no macOS 26.
 
@@ -40,7 +50,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-### Windows
+#### Windows
 
 Instalar o Python 3 de [python.org](https://www.python.org/downloads/) (inclui o Tkinter) e marcar “Add python.exe to PATH”. Depois, no PowerShell:
 
@@ -75,6 +85,8 @@ A aplicação lembra-se da pasta do último SAF-T e da última pasta onde gravou
 | `sql_lite_init.py`, `sqlite_crud.py`, `crud.py`, `lib_sqlite.py`, `scripts.py` | Base de dados SQLite temporária (`db/`) |
 | `excel.py`, `intro_sheet.py`, `stock.py` | Criação do ficheiro Excel |
 | `stdio.py` | Caminhos, descompressão e nome do ficheiro Excel |
+| `assets/` | Ícone da aplicação |
+| `.github/workflows/build-windows.yml` | Cria o executável para Windows no GitHub |
 | `docs/` | Página do projeto (GitHub Pages) |
 
 As pastas `tmp/`, `db/` e `excel/` são criadas pela aplicação e não vão para o repositório, porque contêm dados dos ficheiros convertidos.

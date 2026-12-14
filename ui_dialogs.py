@@ -22,7 +22,7 @@ def show_in_folder(path):
     if IS_MAC:
         subprocess.run(['open', '-R', path])
     elif IS_WIN:
-        subprocess.run(['explorer', '/select,', os.path.normpath(path)])
+        subprocess.run(f'explorer /select,"{os.path.normpath(path)}"')
     else:
         subprocess.run(['xdg-open', os.path.dirname(path)])
 

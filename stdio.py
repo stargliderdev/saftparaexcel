@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 import bz2
 import re
+import sys
 import unicodedata
 import glob
 import hashlib
@@ -25,7 +26,7 @@ import sqlite_crud
 
 def log_write(file_name, content):
     d = datetime.datetime.now().strftime("%Y.%b.%d %H:%M:?")
-    with open(file_name, "a") as myfile:
+    with open(file_name, "a", encoding="utf-8") as myfile:
         myfile.write(d + ': ' + content + '\n')
 
 
@@ -181,17 +182,19 @@ def decompress_file(file_to_check):
 
 
 def rename_file(input_file):
-    dum = input_file.replace(' ', '_')
-    dum = dum.replace(')', '_')
-    dum = dum.replace('(', '_')
-    os.rename(input_file, dum)
+    # só muda o nome do ficheiro, nunca as pastas (podem ter espaços, ex.: C:\Users\Ana Silva)
+    folder, name = os.path.split(input_file)
+    name = name.replace(' ', '_').replace(')', '_').replace('(', '_')
+    dum = os.path.join(folder, name)
+    if dum != input_file:
+        os.replace(input_file, dum)
     return dum
 
 
 def write_error_to_file():
     """ cria um ficheiro do erro"""
     list_of_strings = [f'{key} : {gl.GLOBAL_DICT[key]}' for key in gl.GLOBAL_DICT]
-    with open(gl.SAFT_PATH + '/' + gl.GLOBAL_DICT['working_dir'] + '/' + 'ERROR' + '.txt', 'w') as f:
+    with open(gl.SAFT_PATH + '/' + gl.GLOBAL_DICT['working_dir'] + '/' + 'ERROR' + '.txt', 'w', encoding='utf-8') as f:
         [f.write(f'{st}\n') for st in list_of_strings]
 
 
@@ -278,7 +281,7 @@ def mkdir(p):
 
 
 def write_json():
-    with open(gl.GLOBAL_DICT['root_path'] + gl.GLOBAL_DICT['working_dir'] + '/result.json', 'w') as fp:
+    with open(gl.GLOBAL_DICT['root_path'] + gl.GLOBAL_DICT['working_dir'] + '/result.json', 'w', encoding='utf-8') as fp:
         json.dump(gl.GLOBAL_DICT, fp)
     return True
 
@@ -317,13 +320,13 @@ def save_json(file_path, d):
     """file_path o caminho completo com o nome
        d o dicionario
     """
-    with open(file_path, 'w') as f:
+    with open(file_path, 'w', encoding='utf-8') as f:
         json.dump(d, f)
 
 
 def load_json(file_path):
     try:
-        with open(file_path) as f:
+        with open(file_path, encoding='utf-8') as f:
             d = json.load(f)
     except FileNotFoundError:
         print('Erro #335', os.path.basename(__file__))
@@ -334,12 +337,31 @@ def load_json(file_path):
     return d
 
 
+def app_data_dir():
+    """Pasta de dados quando a aplicação corre como executável (.exe / .app).
+    Windows: %LOCALAPPDATA%\\SAF-t para Excel
+    macOS:   ~/Library/Application Support/SAF-t para Excel
+    Linux:   ~/.local/share/SAF-t para Excel"""
+    name = 'SAF-t para Excel'
+    if sys.platform.startswith('win'):
+        base = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
+    elif sys.platform == 'darwin':
+        base = os.path.expanduser('~/Library/Application Support')
+    else:
+        base = os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share')
+    path = os.path.join(base, name)
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
 def get_paths():
     """ cria as variaveis dos caminhos principais """
-    a = os.path.dirname(os.path.abspath(__file__))
-    c = a.rfind('_internal')
-    if c > -1:
-        a = a[:c]
+    if getattr(sys, 'frozen', False):
+        # executável PyInstaller: a pasta do programa é temporária ou só de leitura,
+        # por isso tmp/, db/, excel/ e settings.json ficam na pasta de dados do utilizador
+        a = app_data_dir()
+    else:
+        a = os.path.dirname(os.path.abspath(__file__))
     gl.ROOT_PATH = a
     gl.WORKING_DIR = os.path.join(gl.ROOT_PATH, 'tmp') + os.sep
     gl.DATABASE = os.path.join(gl.ROOT_PATH, 'db') + os.sep
@@ -404,7 +426,7 @@ def read_file_as_string():
 def write_field(value, ext, name='00000'):
     filename = gl.WORKING_DIR + id_generator() + ext
     filename = gl.WORKING_DIR + name + ext
-    f = open(filename, 'w')
+    f = open(filename, 'w', encoding='utf-8')
     print(str(value), file=f)  # Python 3.x
 
 
