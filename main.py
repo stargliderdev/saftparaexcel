@@ -1,9 +1,12 @@
 import os
+import queue
 import shutil
 import sys
+import threading
 import time
+import traceback
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, font as tkfont
 
 import accounts
 import artigos
@@ -46,6 +49,9 @@ class MyFrame(tk.Tk):
             pass
         self.files_list = []
         self.cnt = 0
+        self.ui_queue = queue.Queue()   # pedidos da conversão (outra thread) para a janela
+        self.t0 = None                  # início da conversão (None = parado)
+        self.running = False
         prefs = settings.load()
         # pasta do último SAF-T escolhido (só a pasta, não o ficheiro)
         self.last_xml_dir = prefs.get('last_xml_dir') or (
@@ -61,7 +67,9 @@ class MyFrame(tk.Tk):
         self.fileEdit = ttk.Entry(main, textvariable=self.file_var)
         self.fileEdit.pack(fill=tk.X, padx=5, pady=5)
 
-        # tabela: nome | total (soma de todos os ficheiros do Run)
+        # tabela: nome | total (soma de todos os ficheiros do Run) + relógio à direita
+        mid = ttk.Frame(main)
+        mid.pack(fill=tk.X, padx=5, pady=5)
         self.grid = ttk.Treeview(main, columns=('nome', 'total'),
                                  show='headings', height=len(ROWS))
         self.grid.heading('nome', text='Tabela')
@@ -71,7 +79,25 @@ class MyFrame(tk.Tk):
         self.rows = {}
         for n in ROWS:
             self.rows[n] = self.grid.insert('', tk.END, values=(n, '0'))
-        self.grid.pack(anchor=tk.W, padx=5, pady=5)
+        self.grid.pack(in_=mid, side=tk.LEFT, anchor=tk.N)
+
+        # relógio: tempo decorrido da conversão
+        clock = ttk.Frame(mid, padding=(16, 4, 0, 0))
+        clock.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        big = tkfont.nametofont('TkFixedFont').copy()
+        big.configure(size=30, weight='bold')
+        small = tkfont.nametofont('TkDefaultFont').copy()
+        small.configure(size=max(tkfont.nametofont('TkDefaultFont').cget('size') - 1, 9))
+        self._clock_fonts = (big, small)
+        ttk.Label(clock, text='Tempo decorrido', font=small, foreground='#6B7280').pack(anchor=tk.W)
+        self.clock_var = tk.StringVar(value='00:00')
+        self.clock_label = ttk.Label(clock, textvariable=self.clock_var, font=big, foreground='#9CA3AF')
+        self.clock_label.pack(anchor=tk.W, pady=(2, 8))
+        self.progress = ttk.Progressbar(clock, mode='indeterminate', length=200)
+        self.progress.pack(anchor=tk.W, fill=tk.X)
+        self.status_var = tk.StringVar(value='')
+        ttk.Label(clock, textvariable=self.status_var, font=small, foreground='#6B7280',
+                  wraplength=200, justify=tk.LEFT).pack(anchor=tk.W, pady=(8, 0))
 
         # botões lado a lado: Abre | Converte | Sair (pequeno, quadrado)
         bar = ttk.Frame(main)
@@ -93,6 +119,7 @@ class MyFrame(tk.Tk):
         y = (self.winfo_screenheight() - h) // 3
         self.geometry(f'{w}x{h}+{x}+{y}')
         self.minsize(360, h)
+        self.after(100, self._poll)
 
     # ---- tabela -------------------------------------------------------
     def set_cell(self, name, col, value):
@@ -104,9 +131,43 @@ class MyFrame(tk.Tk):
     def get_cell(self, name, col):
         return self.grid.item(self.rows[name], 'values')[col]
 
+    def add(self, name, value):
+        """soma ao total da linha (vários ficheiros no mesmo Run)"""
+        try:
+            value = int(self.get_cell(name, 1)) + int(value)
+        except (TypeError, ValueError):
+            pass
+        self.set_cell(name, 1, value)
+
+    # ---- comunicação conversão -> janela ------------------------------
+    # O Tkinter só pode ser usado na thread principal. A conversão corre noutra
+    # thread e pede alterações à janela através de self.ui(...).
+    def ui(self, fn, *args):
+        self.ui_queue.put((fn, args))
+
+    def _poll(self):
+        try:
+            while True:
+                fn, args = self.ui_queue.get_nowait()
+                fn(*args)
+        except queue.Empty:
+            pass
+        if self.t0 is not None:
+            self.clock_var.set(self.elapsed())
+        self.after(200, self._poll)
+
+    def elapsed(self):
+        sec = int(time.monotonic() - self.t0) if self.t0 is not None else 0
+        h, rest = divmod(sec, 3600)
+        m, s = divmod(rest, 60)
+        return f'{h}:{m:02d}:{s:02d}' if h else f'{m:02d}:{s:02d}'
+
+    def set_status(self, text):
+        self.status_var.set(text)
+
     def refresh(self):
-        """equivalente ao wx.Yield(): atualiza o ecrã durante o processamento"""
-        self.update()
+        """mantido por compatibilidade: a janela atualiza-se sozinha (ver _poll)"""
+        pass
 
     # ---- botões -------------------------------------------------------
     def on_press(self):
@@ -130,38 +191,53 @@ class MyFrame(tk.Tk):
         self.btnRun.set_enabled(True)
         self.last_xml_dir = os.path.dirname(paths[0])
         settings.save(last_xml_dir=self.last_xml_dir, last_xml=None)
-        for n in ROWS:  # novo ficheiro: contadores a zero
+        for n in ROWS:  # novo ficheiro: contadores e relógio a zero
             self.set_cell(n, 1, 0)
+        self.clock_var.set('00:00')
+        self.clock_label.configure(foreground='#9CA3AF')
+        self.status_var.set('')
 
     def on_close(self):
+        if self.running and not messagebox.askyesno(
+                'SAF-t para Excel', 'A conversão ainda está a decorrer.\n\nSair mesmo assim?'):
+            return
         self.destroy()
 
     def run_like_hell(self):
         if not self.files_list:
             messagebox.showwarning('SAF-t para Excel', 'Escolher primeiro um ficheiro (Abrir ficheiro).')
             return
+        if self.running:
+            return
+        self.running = True
         self.btnRun.set_enabled(False)
         self.btnLoad.set_enabled(False)
-        try:
-            self.file_var.set(str(self.cnt))
-            self.cnt += 1
-            for n in ROWS:  # recomeça a contagem em cada conversão
-                self.set_cell(n, 1, 0)
+        self.cnt += 1
+        for n in ROWS:  # recomeça a contagem em cada conversão
+            self.set_cell(n, 1, 0)
+        self.t0 = time.monotonic()
+        self.clock_var.set('00:00')
+        self.clock_label.configure(foreground='#1E7145')
+        self.status_var.set('A preparar…')
+        self.progress.start(12)
+        threading.Thread(target=self._convert_worker, args=(list(self.files_list),), daemon=True).start()
 
+    def _convert_worker(self, files):
+        """Corre noutra thread: não pode tocar na janela diretamente (usa self.ui)."""
+        try:
             sql_lite_init.init_database()
             stdio.delete_all_files(gl.WORKING_DIR)
-            for n in self.files_list:
+            for n in files:
                 stdio.decompress_file(n)
             for file_name in os.listdir(gl.WORKING_DIR):
-                self.file_var.set(file_name)
-                self.refresh()
                 if file_name.find('!') >= 0:  # ! do mac
                     continue
+                self.ui(self.file_var.set, file_name)
+                self.ui(self.set_status, 'A ler o ficheiro…')
                 if saft.read_file(gl.WORKING_DIR + file_name):
                     if not self.saft_to_database(gl.WORKING_DIR + file_name):
                         print('Error on integration from SAF-t to DBb #54', __file__)
-                        messagebox.showerror('SAF-t para Excel', 'Erro ao integrar o SAF-t na base de dados.')
-                        return
+                        raise RuntimeError('Erro ao integrar o SAF-t na base de dados.')
                 else:
                     print('Error on reading SAF-t file #56', __file__)
                 if gl.GLOBAL_DICT['products'] == 0:  # cria artigos apartir das vendas
@@ -169,22 +245,42 @@ class MyFrame(tk.Tk):
                 update_db.customers()
                 update_db.products()
             print('Converte para Excel')
-            self.file_var.set('A converter para Excel...')
-            self.refresh()
+            self.ui(self.set_status, 'A criar o ficheiro Excel…')
             excel.database_to_excel()
             xls = gl.GLOBAL_DICT.get('excel_path', '')
-            self.file_var.set(os.path.basename(xls) or 'Terminou')
             print('TERMINOU #119', xls)
-            if xls:
-                xls = self.ask_where_to_save(xls)
-                self.file_var.set(xls)
-                stats = [(n, self.get_cell(n, 1)) for n in ('Clientes', 'Artigos', 'Vendas', 'Docs Trabalho')]
-                dlg = ui_dialogs.ExcelDoneDialog(self, xls, stats)
-                self.wait_window(dlg)
-        finally:
-            if self.files_list:
-                self.btnRun.set_enabled(True)
-            self.btnLoad.set_enabled(True)
+            self.ui(self._conversion_done, xls, None)
+        except Exception as e:
+            traceback.print_exc()
+            self.ui(self._conversion_done, None, str(e) or e.__class__.__name__)
+
+    def _conversion_done(self, xls, error):
+        """Thread principal: pára o relógio e mostra o resultado."""
+        total = self.elapsed()
+        self.t0 = None
+        self.running = False
+        self.progress.stop()
+        self.clock_var.set(total)
+        if self.files_list:
+            self.btnRun.set_enabled(True)
+        self.btnLoad.set_enabled(True)
+        if error:
+            self.clock_label.configure(foreground='#B91C1C')
+            self.status_var.set('A conversão falhou.')
+            messagebox.showerror('SAF-t para Excel', 'A conversão falhou:\n\n' + error)
+            return
+        self.status_var.set(f'Concluído em {total}.')
+        if not xls:
+            return
+        xls = self.ask_where_to_save(xls)
+        self.file_var.set(xls)
+        if int(self.get_cell('Transações', 1) or 0) > 0:   # SAF-T de contabilidade
+            names = ('Contas', 'Diarios', 'Transações', 'Linhas')
+        else:
+            names = ('Clientes', 'Artigos', 'Vendas', 'Docs Trabalho')
+        stats = [(n, self.get_cell(n, 1)) for n in names] + [('Tempo', total)]
+        dlg = ui_dialogs.ExcelDoneDialog(self, xls, stats)
+        self.wait_window(dlg)
 
     def ask_where_to_save(self, xls):
         """Pergunta onde gravar o Excel e move-o para lá. Cancelar deixa-o na pasta excel/."""
@@ -209,22 +305,14 @@ class MyFrame(tk.Tk):
                                  f'Não foi possível gravar em:\n{dest}\n\n{e}\n\nO Excel ficou em:\n{xls}')
             return xls
 
-    def add(self, name, value):
-        """soma ao total da linha (vários ficheiros no mesmo Run)"""
-        try:
-            value = int(self.get_cell(name, 1)) + int(value)
-        except (TypeError, ValueError):
-            pass
-        self.set_cell(name, 1, value)
-
+    # ---- conversão (corre na thread de trabalho) ---------------------
     def step(self, name, value):
-        self.add(name, value)
-        self.refresh()
-        time.sleep(0.1)
+        self.ui(self.add, name, value)
 
     def saft_to_database(self, file_name):
         """
          esta é a rotina principal , daqui é tudo integrado na base de dados
+         (corre na thread de trabalho: a janela só é alterada através de self.ui)
         """
         if gl.NO_DATABASE:
             return True
@@ -233,24 +321,27 @@ class MyFrame(tk.Tk):
         gl.FILE_POINTERS = a
         if not saft.get_header(a, file_name):  # deu erro no header
             return False
-        self.refresh()
-        self.step('Clientes', customers.get_customers(a))
-        self.step('Fornecedores', suppliers.get_suppliers(a))
-        self.step('Artigos', products.get_products(a))
-        self.step('Vendas', sales.get_sales_invoice(a))  # documentos de venda
-        self.step('Pagamentos', payments.get_payments(a))  # documentos de pagamentos
+        for label, name, fn in (('Clientes', 'Clientes', customers.get_customers),
+                                ('Fornecedores', 'Fornecedores', suppliers.get_suppliers),
+                                ('Artigos', 'Artigos', products.get_products),
+                                ('Documentos de venda', 'Vendas', sales.get_sales_invoice),
+                                ('Pagamentos', 'Pagamentos', payments.get_payments)):
+            self.ui(self.set_status, f'A ler: {label}…')
+            self.step(name, fn(a))
+        self.ui(self.set_status, 'A ler: Movimentação de mercadorias…')
         movements.get_movements(a)
+        self.ui(self.set_status, 'A ler: Documentos de trabalho…')
         self.step('Docs Trabalho', work_documents.get_work_documents(a))
         """ contabilidade """
         if gl.LEDGER:
             print('SAFT DE CONTABILIDADE')
-            self.add('Contas', accounts.get_account(a))
-            self.refresh()
+            self.ui(self.set_status, 'A ler: Plano de contas…')
+            self.step('Contas', accounts.get_account(a))
+            self.ui(self.set_status, 'A ler: Diários e transações (o passo mais demorado)…')
             dum = journals.insert_jornals(a)
-            self.add('Diarios', dum[0])
-            self.add('Transações', dum[1])
-            self.add('Linhas', dum[2])
-            self.refresh()
+            self.step('Diarios', dum[0])
+            self.step('Transações', dum[1])
+            self.step('Linhas', dum[2])
 
         gl.GLOBAL_DICT['to_db_time'] = stdio.seconds_to_hours(time.time() - start_time)
         return True
